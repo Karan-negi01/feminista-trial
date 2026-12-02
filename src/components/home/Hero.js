@@ -20,13 +20,9 @@ export default function Hero() {
       />
       <div className={styles.scrim} />
       <div className={styles.enterWrap}>
+        <span className={styles.enterEyebrow}>Maison de Parfum</span>
         <Link href="/fragrances" className={styles.enter}>
-          <span className={styles.enterText}>
-            Enter the world of <em>Feminista</em>
-          </span>
-          <svg width="22" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true" className={styles.enterArrow}>
-            <path d="M0 6H21M21 6L15.5 0.5M21 6L15.5 11.5" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
+          Enter the world of Feminista
         </Link>
       </div>
     </section>

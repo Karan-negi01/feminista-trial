@@ -153,7 +153,8 @@ export default function PDPClient({ product, related }) {
           )}
         </div>
 
-        <AnimateIn delay={0.15} className={styles.info}>
+        {/* data-lenis-prevent: the site's smooth scroll would otherwise swallow the wheel inside this panel. */}
+        <AnimateIn delay={0.15} className={styles.info} data-lenis-prevent>
           <div className={styles.expression}>{product.expression}</div>
           <h1 className={styles.name}>{product.name}</h1>
           <div className={styles.ratingRow}>

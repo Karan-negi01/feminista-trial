@@ -1,5 +1,5 @@
 .wallBack {
-  padding: 22px 16px 0;
+  padding: 14px 16px 0;
 }
 
 .wallBack a {
@@ -17,14 +17,15 @@
 }
 
 .top {
-  /* The pinned offset below the site header, shared by the hero image and the info panel. */
-  --pin-top: 110px;
+  /* How far from the top of the screen the hero image and the info panel stay pinned. The header
+     scrolls away on product pages, so only a small breathing space is needed. */
+  --pin-top: 20px;
   display: grid;
   /* The info column takes a larger share so the details read comfortably; the two image columns give way. */
   grid-template-columns: 1fr 1fr minmax(400px, min(560px, 33vw));
   gap: 8px;
   align-items: start;
-  padding: 24px 16px 40px;
+  padding: 12px 16px 40px;
 }
 
 .comingSoonWrap {
