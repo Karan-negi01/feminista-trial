@@ -15,6 +15,36 @@ import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
 import { NICHE_PRODUCTS } from "../wallConfig";
 
+// A campaign image for products whose admin entry has no banner of their own.
+const CAMPAIGN_FALLBACK = {
+  vers: "/images/collection-banner-cat.webp",
+  "discovery-set": "/images/discovery-set-banner.webp",
+};
+
+// One picture per tier of notes; products without a set here show the description alone.
+const NOTE_IMAGES = {
+  locken: { top: "/images/notes/locken-top.webp", heart: "/images/notes/locken-heart.webp", base: "/images/notes/locken-base.webp" },
+  vers: { top: "/images/notes/vers-top.webp", heart: "/images/notes/vers-heart.webp", base: "/images/notes/vers-base.webp" },
+  fresca: { top: "/images/notes/fresca-top.webp", heart: "/images/notes/fresca-heart.webp", base: "/images/notes/fresca-base.webp" },
+};
+
+const FAQS = [
+  { q: "How long does delivery take?", a: "Every order is delivered within 7 days, anywhere in India, and shipping is complimentary." },
+  {
+    q: "Can I return or exchange a fragrance?",
+    a: "As fragrances cannot be resold once dispatched, all sales are final. If your order arrives damaged, write to us within 48 hours of delivery for a replacement.",
+  },
+  {
+    q: "What is the Art of 180?",
+    a: "Every Feminista composition is left to mature for nearly 180 days before it is bottled, so its notes soften and settle into each other.",
+  },
+  { q: "How should I store my perfume?", a: "Keep the bottle closed, in a cool, dry place away from direct sunlight and heat." },
+  {
+    q: "Not sure which one is yours?",
+    a: "Try all three first with the Discovery Set: Locken, Vers and Fresca in 10 ml travel sprays.",
+  },
+];
+
 export default function PDPClient({ product, related }) {
   // Each fragrance is sold as one variant (the last entry); no size choice is shown.
   const sizeIdx = product.sizes.length - 1;
@@ -62,6 +92,69 @@ export default function PDPClient({ product, related }) {
         </p>
       ),
     },
+  ].filter((item) => item.body);
+  // Below the fold, in the manner of a house product page: one campaign image, then the full description
+  // with a picture for each tier of notes, then how to apply, questions and ingredients.
+  const campaign = product.bannerImage || CAMPAIGN_FALLBACK[product.slug];
+  const tierImages = NOTE_IMAGES[product.slug];
+  const tiers = [
+    { label: "Top Notes", key: "top" },
+    { label: "Heart Notes", key: "heart" },
+    { label: "Base Notes", key: "base" },
+  ].filter((t) => product.notes?.[t.key]?.length);
+  const below = [
+    {
+      title: "Product Description",
+      body: (
+        <>
+          {product.overview?.length > 0 ? (
+            product.overview.map((block) => (
+              <p key={block.title} className={styles.describeText}>
+                <strong>{block.title}.</strong> {block.body}
+              </p>
+            ))
+          ) : (
+            <p className={styles.describeText}>{product.shortDescription}</p>
+          )}
+          {tierImages && tiers.length > 0 && (
+            <div className={styles.noteCards}>
+              {tiers.map((t) => (
+                <figure key={t.key} className={styles.noteCard}>
+                  <div className={styles.noteMedia}>
+                    <Image
+                      src={tierImages[t.key]}
+                      alt={`${product.name} ${t.label.toLowerCase()}: ${product.notes[t.key].join(", ")}`}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 33vw"
+                      className={styles.noteImg}
+                    />
+                  </div>
+                  <figcaption>
+                    <span className={styles.noteLabel}>{t.label}</span>
+                    <span className={styles.noteList}>{product.notes[t.key].join(", ")}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </>
+      ),
+    },
+    { title: "How to Apply", body: product.howToWear && <p className={styles.describeText}>{product.howToWear}</p> },
+    {
+      title: "FAQs",
+      body: (
+        <dl className={styles.faqs}>
+          {FAQS.map((f) => (
+            <div key={f.q}>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    },
+    { title: "Ingredients", body: product.ingredients && <p className={styles.describeSmall}>{product.ingredients}</p> },
   ].filter((item) => item.body);
   const wallHref = niche >= 0 ? `/fragrances#${String(niche + 1).padStart(2, "0")}` : "/fragrances";
 
@@ -253,68 +346,22 @@ export default function PDPClient({ product, related }) {
         </AnimateIn>
       </div>
 
-      {product.overview?.length > 0 && (
-        <section className={styles.story}>
-          <AnimateIn className={styles.storyIntro}>
-            <span className={styles.sectionEyebrow}>The Story</span>
-            <h2 className={styles.storyTitle}>{product.tagline || product.name}</h2>
-          </AnimateIn>
-          <div className={styles.storyProse}>
-            {product.overview.map((block, i) => (
-              <AnimateIn key={block.title} delay={i * 0.08} className={styles.proseBlock}>
-                <h3 className={styles.proseTitle}>{block.title}</h3>
-                <p className={styles.proseBody}>{block.body}</p>
-              </AnimateIn>
-            ))}
-          </div>
+      {campaign && (
+        <section className={styles.campaign} aria-hidden="true">
+          <Image src={campaign} alt="" fill sizes="100vw" className={styles.campaignImg} />
         </section>
       )}
 
-      <section className={styles.composition}>
-        <AnimateIn className={styles.compositionHead}>
-          <span className={styles.sectionEyebrow}>The Composition</span>
-          <h2 className={styles.compositionTitle}>
-            {product.name}, <em>note by note</em>
-          </h2>
-        </AnimateIn>
-        <div className={styles.tiers}>
-          {[
-            { label: "Top Notes", sub: "The opening", notes: product.notes.top },
-            { label: "Heart Notes", sub: "The heart", notes: product.notes.heart },
-            { label: "Base Notes", sub: "The trail", notes: product.notes.base },
-          ].map((tier, i) => (
-            <AnimateIn key={tier.label} delay={i * 0.1} className={styles.tier}>
-              <div className={styles.tierHead}>
-                <span className={styles.tierNum}>{String(i + 1).padStart(2, "0")}</span>
-                <span className={styles.tierLabel}>{tier.label}</span>
-              </div>
-              <p className={styles.tierSub}>{tier.sub}</p>
-              <ul className={styles.tierNotes}>
-                {tier.notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
-            </AnimateIn>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.care}>
-        {[
-          { title: "How to Wear", body: product.howToWear },
-          { title: "Ingredients", body: product.ingredients, small: true },
-          {
-            title: "Shipping & Returns",
-            body: "Complimentary shipping across India, delivered within 7 days. As fragrances cannot be resold once dispatched, all sales are final; if your order arrives damaged, write to us within 48 hours for a replacement.",
-          },
-        ]
-          .filter((card) => card.body)
-          .map((card, i) => (
-            <AnimateIn key={card.title} delay={i * 0.08} className={styles.careCard}>
-              <h3 className={styles.careTitle}>{card.title}</h3>
-              <p className={`${styles.careBody} ${card.small ? styles.careBodySmall : ""}`}>{card.body}</p>
-            </AnimateIn>
-          ))}
+      <section className={styles.describe}>
+        {below.map((item, i) => (
+          <details key={item.title} className={styles.describeFold} open={i === 0}>
+            <summary className={styles.describeHead}>
+              <span>{item.title}</span>
+              <span className={styles.foldIcon} aria-hidden="true" />
+            </summary>
+            <div className={styles.describeBody}>{item.body}</div>
+          </details>
+        ))}
       </section>
 
       {related.length > 0 && (
