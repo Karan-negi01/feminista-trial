@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
 import ScentBottle from "@/components/ui/ScentBottle";
-import ProductCard from "@/components/ui/ProductCard";
 import AnimateIn from "@/components/ui/AnimateIn";
 import QuantitySelector from "@/components/ui/QuantitySelector";
 import { formatINR } from "@/lib/format";
@@ -39,7 +38,7 @@ const FAQS = [
   },
 ];
 
-export default function PDPClient({ product, related }) {
+export default function PDPClient({ product }) {
   // Each fragrance is sold as one variant (the last entry); no size choice is shown.
   const sizeIdx = product.sizes.length - 1;
   const [qty, setQty] = useState(1);
@@ -163,7 +162,7 @@ export default function PDPClient({ product, related }) {
 
   if (product.comingSoon) {
     return (
-      <main>
+      <main className={styles.dark}>
         <AnimateIn className={styles.comingSoonWrap}>
           <div className={styles.comingSoonImage}>
             <Image src={heroImage} alt={product.name} fill className={styles.productPhoto} priority />
@@ -177,23 +176,12 @@ export default function PDPClient({ product, related }) {
             </Link>
           </div>
         </AnimateIn>
-
-        {related.length > 0 && (
-          <div className={styles.related}>
-            <h2 className={styles.relatedTitle}>You may also like</h2>
-            <div className={styles.relatedGrid}>
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        )}
       </main>
     );
   }
 
   return (
-    <main>
+    <main className={styles.dark}>
       <nav className={styles.wallBack} aria-label="Breadcrumb">
         <Link href={wallHref}>← Back to the wall</Link>
       </nav>
@@ -350,17 +338,6 @@ export default function PDPClient({ product, related }) {
           </details>
         ))}
       </section>
-
-      {related.length > 0 && (
-        <div className={styles.related}>
-          <h2 className={styles.relatedTitle}>You may also like</h2>
-          <div className={styles.relatedGrid}>
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      )}
 
     </main>
   );
