@@ -100,7 +100,7 @@ const LITE = NICHE && qs.has('r');   // the graphics memory ran out once already
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !(NICHE || SPRAY), powerPreference: 'high-performance' });
 } catch (e) { document.body.classList.add('no-gl'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, PREVIEW || NICHE ? (LITE ? .66 : 1) : 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, PREVIEW ? 1 : NICHE ? (LITE ? 1 : 2) : 1.75));   // the niche film fills the screen: on a retina display it needs retina pixels
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -517,7 +517,7 @@ class Sparks {
     for (const k of ['position', 'color', 'aSize', 'aAlpha']) this.geo.attributes[k].needsUpdate = true;
   }
 }
-const sparks = new Sparks(PREVIEW ? 1600 : 3000);
+const sparks = new Sparks(PREVIEW ? 1600 : 4000);
 if (LIGHT) sparks.points.material.blending = THREE.NormalBlending;  // light ground: droplets darken, not glow
 
 // mist: soft, slow, widening puffs of vapour (normal blending, so it reads as a cloud, not sparks)
@@ -779,30 +779,42 @@ function spray(r) {
   plume.scale.set(L, L * .5, 1); plume.material.color.copy(tint);
   plumeT = 0; plumeP0.copy(p0); plumeDir.copy(dir);
   // 2. thousands of atomised droplets: fast out of the nozzle, slowing, spreading in a cone, drifting down a touch
-  // In the wall's niche the spray must read like a real one at a glance: more, slightly larger droplets.
-  const n = PREVIEW ? 650 : NO_DUST ? 2400 : 1400;
-  for (let i = 0; i < n; i++) {
-    const dist = L * Math.pow(Math.random(), .7) * rand(.85, 1.2);
-    const cone = dist * .32 * Math.sqrt(Math.random()), ang = rand(0, TAU);
-    const perp = V(0, Math.cos(ang), Math.sin(ang)).applyQuaternion(r.group.quaternion).multiplyScalar(cone);
-    const end = p0.clone().addScaledVector(dir, dist).add(perp); end.y -= dist * dist * .03;
-    const mid = p0.clone().addScaledVector(dir, dist * .55).addScaledVector(perp, .4);
-    sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.5, 1.2), delay: rand(0, .3), size: LIGHT ? rand(.03, .065) : NO_DUST ? rand(.008, .02) : rand(.005, .012), alpha: LIGHT ? rand(.55, 1) : NO_DUST ? rand(.5, 1) : rand(.35, .8), color: tint, fadeIn: 10, spray: true });
-  }
-  // 3. the haze that lingers after the jet: a soft white cloud of vapour that drifts out, hangs and fades
-  // In the wall's niche, a second, slower cloud of finer droplets hangs in the air a moment and settles,
-  // the way a real spray of perfume lingers after the jet.
-  if (NO_DUST) {
-    for (let i = 0; i < 900; i++) {
-      const dist = L * .75 * Math.pow(Math.random(), .9) * rand(.6, 1.1);
-      const cone = dist * .42 * Math.sqrt(Math.random()), ang = rand(0, TAU);
+  if (!NO_DUST) {
+    const n = PREVIEW ? 650 : 1400;
+    for (let i = 0; i < n; i++) {
+      const dist = L * Math.pow(Math.random(), .7) * rand(.85, 1.2);
+      const cone = dist * .32 * Math.sqrt(Math.random()), ang = rand(0, TAU);
       const perp = V(0, Math.cos(ang), Math.sin(ang)).applyQuaternion(r.group.quaternion).multiplyScalar(cone);
-      const end = p0.clone().addScaledVector(dir, dist).add(perp); end.y -= rand(.15, .45);
-      const mid = p0.clone().addScaledVector(dir, dist * .7).addScaledVector(perp, .8);
-      sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(1.6, 2.9), delay: rand(.05, .35), size: rand(.012, .03), alpha: rand(.12, .32), color: tint, fadeIn: 6, ease: true, spray: true });
+      const end = p0.clone().addScaledVector(dir, dist).add(perp); end.y -= dist * dist * .03;
+      const mid = p0.clone().addScaledVector(dir, dist * .55).addScaledVector(perp, .4);
+      sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.5, 1.2), delay: rand(0, .3), size: LIGHT ? rand(.03, .065) : rand(.005, .012), alpha: LIGHT ? rand(.55, 1) : rand(.35, .8), color: tint, fadeIn: 10, spray: true });
     }
+    return;
   }
-
+  // In the wall's niche: a real atomiser. The pump is pressed for about half a second, and for that time a
+  // narrow jet of liquid mist streams out of the nozzle: tiny droplets, densest and brightest on the axis,
+  // fanning out as they fly and slowing as air catches them, gone within a second. A few heavier
+  // droplets travel less far and arc down under their own weight.
+  const PRESS = .5, side = (len, k) => {
+    const cone = len * k * Math.sqrt(Math.random()), ang = rand(0, TAU);
+    return V(0, Math.cos(ang), Math.sin(ang)).applyQuaternion(r.group.quaternion).multiplyScalar(cone);
+  };
+  for (let i = 0; i < 2600; i++) {
+    const len = L * rand(.55, 1.15) * (1 - .35 * Math.random() * Math.random());
+    const perp = side(len, .2 + .12 * Math.random());
+    const end = p0.clone().addScaledVector(dir, len).add(perp); end.y -= len * len * .02;
+    const mid = p0.clone().addScaledVector(dir, len * .5).addScaledVector(perp, .3);
+    const core = perp.length() < len * .08;                                  // on the axis: the bright heart of the jet
+    sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.45, .85), delay: rand(0, PRESS), size: rand(.005, .011),
+      alpha: core ? rand(.75, 1) : rand(.35, .7), color: tint, fadeIn: 14, spray: true });
+  }
+  for (let i = 0; i < 140; i++) {                                            // heavier droplets falling out of the jet
+    const len = L * rand(.25, .6), perp = side(len, .18);
+    const end = p0.clone().addScaledVector(dir, len).add(perp); end.y -= rand(.35, .8);
+    const mid = p0.clone().addScaledVector(dir, len * .65).addScaledVector(perp, .5);
+    sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.8, 1.3), delay: rand(0, PRESS), size: rand(.012, .02),
+      alpha: rand(.5, .85), color: tint, fadeIn: 14, spray: true });
+  }
 }
 
 const shadows = NICHE ? Array.from({ length: 26 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ color: '#000', alphaMap: glowTex, transparent: true, depthWrite: false, opacity: 0 })); m.renderOrder = -15; m.visible = false; scene.add(m); return m; }) : [];
@@ -1169,13 +1181,13 @@ if (qs.has('t')) {
     still = qs.has('still'); paused = false; last = performance.now();
   });
 }
-let slow = .016, seenFrames = 0, res = 1;
+let slow = .016, seenFrames = 0, res = renderer.getPixelRatio();
 function loop(now) {
   requestAnimationFrame(loop);
   if (paused || hold) return;
   if (still) { frame(clock, 0); window.__fusion = { t: clock, T, active, turning: false }; composer.render(); return; }
   const raw = (now - last) / 1000, dt = Math.min(SPRAY ? .2 : NICHE ? .1 : .05, raw) * (NICHE ? 1.2 : 1); last = now;
-  if (NICHE && raw < .5) { slow = slow * .92 + raw * .08; if (++seenFrames > 40 && slow > .034 && res > .5) { res -= .17; seenFrames = 0; renderer.setPixelRatio(res); composer.setPixelRatio(res); resize(); } }   // a struggling machine gets fewer pixels, not a slower film
+  if (NICHE && raw < .5) { slow = slow * .92 + raw * .08; if (++seenFrames > 40 && slow > .034 && res > .5) { res = Math.max(.5, res - (res > 1 ? .34 : .17)); seenFrames = 0; renderer.setPixelRatio(res); composer.setPixelRatio(res); resize(); } }   // a struggling machine gets fewer pixels, not a slower film
   clock += dt; clockTotal += dt;
   if ((PREVIEW || STAGE) && clock > (STAGE ? T.done + (LAB ? 3.2 : 2.4) : T.previewNext)) next();
   window.__fusion = { t: clock, T, active, turning: turnT < 1 };
