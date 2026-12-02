@@ -37,3 +37,14 @@ export const NICHE_PRODUCTS = [
   { slug: "fresca", accent: "#e39aa4" },
   { slug: "discovery-set", accent: "#d8c3a5" },
 ];
+
+// The fusion (public/fusion): every note of a perfume flies in and pours into the bottle, drawn in 3D over
+// the photograph of its own niche. p is the fusion's perfume index (0 Vers, 1 Locken, 2 Fresca). bottle is
+// [centre x, floor y, height] of the bottle on WALL, so the camera can bring it to exactly where the fusion
+// draws it. A niche without an entry (the Discovery Set) opens on its close-up instead.
+export const FUSION = [
+  { p: 1, bottle: [0.1653, 0.6315, 0.2617] },
+  { p: 0, bottle: [0.3913, 0.6315, 0.25] },
+  { p: 2, bottle: [0.6174, 0.6315, 0.2435], tall: 1.05 },
+  null,
+];

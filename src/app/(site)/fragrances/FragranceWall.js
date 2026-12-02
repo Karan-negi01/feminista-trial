@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { formatINR } from "@/lib/format";
-import { DETAIL, NICHE_PRODUCTS, WALL } from "./wallConfig";
+import { DETAIL, FUSION, NICHE_PRODUCTS, WALL } from "./wallConfig";
 import styles from "./wall.module.css";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -53,6 +53,25 @@ function fitDetail() {
   const h = DETAIL.ih * s;
   return { x: (vw - w) / 2, y: (vh - h) / 2, w, h };
 }
+
+// Where the fusion draws the bottle: centre x, floor y and height, as fractions of the screen.
+const fusionView = () => (isMobile() ? { x: 0.5, y: 0.47, b: 0.34 } : { x: 0.58, y: 0.885, b: 0.6 });
+
+// The camera move for a fusion niche: the wall grows until its bottle stands exactly where the fusion will draw it.
+function fusionAim(i) {
+  const W = fitWall();
+  const P = fusionView();
+  const f = FUSION[i];
+  const [cx, floor, h] = f.bottle;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const k = (P.b * (f.tall || 1) * vh) / (h * W.h);
+  const tx = P.x * vw - W.x - k * cx * W.w;
+  const ty = P.y * vh - W.y - k * floor * W.h;
+  return `translate(${tx}px,${ty}px) scale(${k})`;
+}
+
+const FUSION_EASE = "cubic-bezier(.62,.03,.18,1)";
 
 const placeStyle = (r) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
 
@@ -109,7 +128,10 @@ export default function FragranceWall({ products }) {
   const detailPlateRef = useRef(null);
   const detailImgRef = useRef(null);
   const shadeRef = useRef(null);
+  const fxRef = useRef(null);
   const state = useRef({ lit: -1, current: -1, busy: false });
+  // The fusion view is made once, when the wall is first touched, and kept; a click only tells it which niche.
+  const fx = useRef({ up: false, set: -1, want: -1, landed: false, live: false, lite: false, watch: 0, again: 0 });
   const decoded = useRef(new Map());
 
   const [layout, setLayout] = useState(null);
@@ -119,6 +141,10 @@ export default function FragranceWall({ products }) {
   const [sheetIndex, setSheetIndex] = useState(-1);
   const [sheetShown, setSheetShown] = useState(false);
   const [added, setAdded] = useState(false);
+  const [fusionOn, setFusionOn] = useState(false);
+  const [fxReady, setFxReady] = useState(false);
+  const [covered, setCovered] = useState(false);
+  const [tiersLit, setTiersLit] = useState(-1);
 
   const total = items.length;
   const accent = items[lit >= 0 ? lit : current >= 0 ? current : 0]?.accent;
@@ -130,7 +156,101 @@ export default function FragranceWall({ products }) {
     setLayout({ W, D });
     const plate = wallPlateRef.current;
     if (plate && state.current.lit >= 0) aim(state.current.lit);
+    // In a fusion niche the wall must keep its bottle where the fusion draws it.
+    const cur = state.current.current;
+    if (plate && cur >= 0 && FUSION[cur] && !state.current.busy) {
+      plate.getAnimations().forEach((a) => a.cancel());
+      plate.style.transform = fusionAim(cur);
+    }
   }, []);
+
+  // ---------- the fusion ----------
+  const post = (m) => fxRef.current?.contentWindow?.postMessage(m, window.location.origin);
+  const fxLoad = (p, extra = "") => {
+    const f = fx.current;
+    f.up = false;
+    f.set = -1;
+    f.live = true;
+    if (fxRef.current) fxRef.current.src = `/fusion/fusion.html?embed&niche&v=70&p=${p}${extra}`;
+  };
+  const fxBoot = (p) => {
+    if (!fx.current.live) fxLoad(p, fx.current.lite ? "&r=1" : "");
+  };
+  // Played and nothing moved, or the graphics memory ran out: the view is made afresh, lighter, twice at most;
+  // after that the niche simply stays as the zoomed wall.
+  function fxStuck() {
+    const f = fx.current;
+    if (document.hidden) {
+      f.watch = setTimeout(fxStuck, 6000);
+      return;
+    }
+    if (f.want < 0) return;
+    setFxReady(false);
+    if (f.again > 1) return;
+    f.again += 1;
+    f.lite = true;
+    fxLoad(f.want, `&r=${f.again}`);
+  }
+  function fxPlay() {
+    const f = fx.current;
+    if (f.landed && f.want >= 0 && f.set === f.want) {
+      setFxReady(true);
+      post({ type: "fusion-play" });
+      clearTimeout(f.watch);
+      f.watch = setTimeout(fxStuck, 6000);
+    }
+  }
+  function fxAsk(p) {
+    const f = fx.current;
+    f.want = p;
+    f.set = -1;
+    setFxReady(false);
+    setTiersLit(-1);
+    if (f.up) post({ type: "fusion-niche", i: p });
+    else fxBoot(p);
+  }
+
+  useEffect(() => {
+    function onMessage(e) {
+      if (!fxRef.current || e.source !== fxRef.current.contentWindow || !e.data) return;
+      const f = fx.current;
+      const { type } = e.data;
+      if (type === "fusion-ready") {
+        f.up = true;
+        if (f.want >= 0) post({ type: "fusion-niche", i: f.want });
+      }
+      if (type === "fusion-set") {
+        f.set = e.data.i;
+        fxPlay();
+      }
+      if (type === "fusion-alive") clearTimeout(f.watch);
+      // The rings of notes arrive one by one: top, heart, base. Each lights its row in the sheet.
+      if (type === "fusion-tier" && f.want >= 0) setTiersLit((t) => Math.max(t, e.data.i));
+      if (type === "fusion-lost") {
+        clearTimeout(f.watch);
+        if (f.want >= 0) fxStuck();
+        else {
+          f.live = f.up = false;
+          f.lite = true;
+          f.set = -1;
+          if (fxRef.current) fxRef.current.src = "about:blank";
+        }
+      }
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Touching a fusion niche wakes the 3D view and, once it is up, readies that perfume.
+  function prepare(i) {
+    const f = FUSION[i];
+    if (!f) return;
+    fxBoot(f.p);
+    if (fx.current.up && state.current.current < 0) {
+      fx.current.set = -1;
+      post({ type: "fusion-niche", i: f.p });
+    }
+  }
 
   useEffect(() => {
     // The wall is placed from the window size, so the first layout runs on the first frame.
@@ -210,6 +330,46 @@ export default function FragranceWall({ products }) {
       st.busy = true;
       setSheetIndex(i);
       setSheetShown(false);
+      if (FUSION[i]) {
+        // Fusion niche: the wall itself carries the camera, then the fusion takes over in the same place.
+        const f = fx.current;
+        st.current = i;
+        setCurrent(i);
+        setFusionOn(true);
+        window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+        f.landed = false;
+        f.again = 0;
+        fxAsk(FUSION[i].p);
+        const T = fusionAim(i);
+        if (instant || reduce) {
+          wallPlateRef.current.style.transform = T;
+          f.landed = true;
+          fxPlay();
+        } else {
+          // The fusion starts as the zoom comes to rest.
+          setTimeout(() => {
+            if (st.current === i) {
+              f.landed = true;
+              fxPlay();
+            }
+          }, 950);
+          const a = wallPlateRef.current.animate([{ transform: "none" }, { transform: T }], {
+            duration: 1250,
+            easing: FUSION_EASE,
+            fill: "forwards",
+          });
+          shadeRef.current.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], {
+            duration: 1250,
+            easing: "ease-out",
+            fill: "forwards",
+          });
+          await a.finished;
+        }
+        shadeRef.current.style.opacity = 1;
+        requestAnimationFrame(() => setSheetShown(true));
+        st.busy = false;
+        return;
+      }
       const D = fitDetail();
       Object.assign(detailPlateRef.current.style, placeStyle(D));
       detailImgRef.current.src = DETAIL.items[i].src;
@@ -244,7 +404,8 @@ export default function FragranceWall({ products }) {
       requestAnimationFrame(() => setSheetShown(true));
       st.busy = false;
     },
-    [light, preload]
+    // The fusion helpers only read refs and call state setters, so they need not be dependencies.
+    [light, preload] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const back = useCallback(async () => {
@@ -254,6 +415,44 @@ export default function FragranceWall({ products }) {
     st.busy = true;
     const i = st.current;
     setSheetShown(false);
+    if (FUSION[i]) {
+      const f = fx.current;
+      clearTimeout(f.watch);
+      f.want = -1;
+      f.again = 0;
+      setFxReady(false);
+      await wait(reduce ? 0 : 280);
+      post({ type: "fusion-pause" });
+      const T = fusionAim(i);
+      cancelAll();
+      if (!reduce) {
+        const a = wallPlateRef.current.animate([{ transform: T }, { transform: "none" }], {
+          duration: 1100,
+          easing: FUSION_EASE,
+          fill: "forwards",
+        });
+        shadeRef.current.animate([{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }], { duration: 1100, fill: "forwards" });
+        await a.finished;
+      }
+      cancelAll();
+      wallPlateRef.current.style.transform = "";
+      shadeRef.current.style.opacity = 0;
+      st.current = -1;
+      setCurrent(-1);
+      setSheetIndex(-1);
+      setFusionOn(false);
+      setTiersLit(-1);
+      window.history.replaceState(null, "", window.location.pathname);
+      st.busy = false;
+      const hovering = wallPlateRef.current?.matches(":hover");
+      if (isMobile() || !hovering) {
+        await wait(500);
+        unlight();
+      } else {
+        light(i);
+      }
+      return;
+    }
     await wait(reduce ? 0 : 200);
     const m = moves(i);
     wallLayerRef.current.style.opacity = 1;
@@ -294,8 +493,37 @@ export default function FragranceWall({ products }) {
       const st = state.current;
       if (st.busy || st.current < 0) return;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      st.busy = true;
       const i = (st.current + d + total) % total;
+      if (FUSION[st.current] && FUSION[i]) {
+        // From one fusion niche to the next: a short black cover while the wall and the fusion change perfume.
+        st.busy = true;
+        setSheetShown(false);
+        setCovered(true);
+        await wait(reduce ? 0 : 360);
+        setFxReady(false);
+        wallPlateRef.current.getAnimations().forEach((a) => a.cancel());
+        wallPlateRef.current.style.transform = fusionAim(i);
+        st.lit = st.current = i;
+        aim(i);
+        setLit(i);
+        setCurrent(i);
+        setSheetIndex(i);
+        window.history.replaceState(null, "", `${window.location.pathname}#${pad(i + 1)}`);
+        fx.current.landed = true;
+        fxAsk(FUSION[i].p);
+        await wait(60);
+        setCovered(false);
+        requestAnimationFrame(() => setSheetShown(true));
+        st.busy = false;
+        return;
+      }
+      if (!!FUSION[st.current] !== !!FUSION[i]) {
+        // Between a fusion niche and a close-up: back to the wall, then into the next one.
+        await back();
+        await enter(i);
+        return;
+      }
+      st.busy = true;
       setSheetShown(false);
       const loading = preload(i);
       await detailLayerRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -320,7 +548,7 @@ export default function FragranceWall({ products }) {
       requestAnimationFrame(() => setSheetShown(true));
       st.busy = false;
     },
-    [preload, total]
+    [preload, total, back, enter] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Keyboard: Escape returns to the wall, arrows move between fragrances.
@@ -408,7 +636,15 @@ export default function FragranceWall({ products }) {
   const hint = lit >= 0 ? items[lit] : null;
   const sheet = sheetIndex >= 0 ? items[sheetIndex] : null;
 
-  const rootClass = [styles.world, ready ? styles.ready : "", lit >= 0 ? styles.lit : "", current >= 0 ? styles.inDetail : ""].join(" ");
+  const rootClass = [
+    styles.world,
+    ready ? styles.ready : "",
+    lit >= 0 ? styles.lit : "",
+    current >= 0 ? styles.inDetail : "",
+    fusionOn ? styles.fusionOn : "",
+    fusionOn && !fxReady ? styles.fxWaiting : "",
+    covered ? styles.covered : "",
+  ].join(" ");
 
   return (
     <section
@@ -451,9 +687,14 @@ export default function FragranceWall({ products }) {
                   className={`${styles.zone} ${lit === i ? styles.zoneOn : ""}`}
                   style={{ left: `${r[0] * 100}%`, top: `${r[1] * 100}%`, width: `${r[2] * 100}%`, height: `${r[3] * 100}%` }}
                   onPointerEnter={(e) => {
+                    prepare(i);
                     if (e.pointerType === "mouse") light(i);
                   }}
-                  onFocus={() => light(i)}
+                  onTouchStart={() => prepare(i)}
+                  onFocus={() => {
+                    prepare(i);
+                    light(i);
+                  }}
                   onClick={() => enter(i)}
                   tabIndex={current >= 0 ? -1 : 0}
                   aria-label={`${n.product.name}, N°${pad(i + 1)}. Come closer`}
@@ -494,7 +735,21 @@ export default function FragranceWall({ products }) {
         </div>
       </div>
 
+      <div className={styles.fall} aria-hidden="true" />
+      <iframe
+        ref={fxRef}
+        className={`${styles.fx} ${fxReady ? styles.fxReady : ""}`}
+        title="The fusion: every note of the perfume flowing into its bottle"
+        tabIndex={-1}
+        aria-hidden={!fusionOn}
+      />
+      {/* In a fusion niche the bottle, drawn by the fusion, opens its product page. */}
+      {fusionOn && sheet && (
+        <Link href={`/fragrances/${sheet.product.slug}`} className={styles.fxBottle} aria-label={`View ${sheet.product.name}`} tabIndex={-1} />
+      )}
+
       <div ref={shadeRef} className={styles.shade} aria-hidden="true" />
+      <div className={styles.cover} aria-hidden="true" />
 
       <div className={styles.intro}>
         <span className={styles.eyebrow}>Maison de parfum · The Signature Collection</span>
@@ -519,6 +774,7 @@ export default function FragranceWall({ products }) {
           total={total}
           shown={sheetShown}
           added={added}
+          tiers={fusionOn ? tiersLit : null}
           onAdd={handleAdd}
           onBack={back}
           onStep={step}
@@ -528,7 +784,7 @@ export default function FragranceWall({ products }) {
   );
 }
 
-function Sheet({ item, index, total, shown, added, onAdd, onBack, onStep }) {
+function Sheet({ item, index, total, shown, added, tiers, onAdd, onBack, onStep }) {
   const { product } = item;
   const size = product.sizes?.[product.sizes.length - 1];
   const isSet = product.family === "set";
@@ -548,9 +804,9 @@ function Sheet({ item, index, total, shown, added, onAdd, onBack, onStep }) {
       </h2>
       <p className={styles.line}>{product.shortDescription}</p>
       {notes.length > 0 && (
-        <dl className={styles.notes}>
-          {notes.map(([label, list]) => (
-            <div key={label}>
+        <dl className={`${styles.notes} ${tiers !== null ? styles.fuseNotes : ""}`}>
+          {notes.map(([label, list], j) => (
+            <div key={label} className={tiers !== null && j <= tiers ? styles.litRow : undefined}>
               <dt>{label}</dt>
               <dd>{list.join(", ")}</dd>
             </div>

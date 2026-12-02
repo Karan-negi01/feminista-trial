@@ -631,3 +631,143 @@
     transition: none;
   }
 }
+
+/* ---------- The fusion ---------- */
+
+/* The sides of a fusion niche fall away to black, so only the niche around the bottle stays lit. */
+.fall {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.1s var(--wall-ease);
+  background: linear-gradient(
+    90deg,
+    #000 calc(58% - 73.7vh),
+    transparent calc(58% - 33.5vh),
+    transparent calc(58% + 33.5vh),
+    #000 calc(58% + 73.7vh)
+  );
+}
+
+.fusionOn .fall {
+  opacity: 1;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s linear;
+}
+
+.fxReady {
+  opacity: 1;
+}
+
+/* Over the bottle the fusion draws: its height is 60% of the screen, standing at 58% across. */
+.fxBottle {
+  position: absolute;
+  z-index: 3;
+  left: calc(58% - 13vh);
+  top: calc(88.5% - 60vh);
+  width: 26vh;
+  height: 60vh;
+  cursor: pointer;
+}
+
+/* A short black cover while a fusion niche changes perfume. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.covered .cover {
+  opacity: 1;
+}
+
+/* While the fusion is getting ready, a thin line breathes along the bottom in the perfume's colour. */
+.fxWaiting.inDetail .hint {
+  opacity: 0;
+}
+
+.fxWaiting::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: fx-wait 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes fx-wait {
+  from {
+    transform: translateX(-30%);
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(480%);
+    opacity: 0.2;
+  }
+}
+
+/* The notes wait in shadow and light up as each ring arrives. */
+.fuseNotes dt,
+.fuseNotes dd {
+  transition: color 0.8s;
+}
+
+.fuseNotes dd {
+  color: var(--muted);
+}
+
+.fuseNotes .litRow dt {
+  color: var(--accent);
+}
+
+.fuseNotes .litRow dd {
+  color: #fff;
+}
+
+@media (orientation: portrait), (max-width: 760px) {
+  .fall {
+    background: linear-gradient(
+      90deg,
+      #000 calc(50% - 41.8vh),
+      transparent calc(50% - 19vh),
+      transparent calc(50% + 19vh),
+      #000 calc(50% + 41.8vh)
+    );
+  }
+
+  .fxBottle {
+    left: calc(50% - 7.5vh);
+    top: calc(47% - 34vh);
+    width: 15vh;
+    height: 34vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fxWaiting::before {
+    animation: none;
+  }
+}
