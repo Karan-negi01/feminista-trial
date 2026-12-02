@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import AnimateIn from "@/components/ui/AnimateIn";
 import styles from "./Footer.module.css";
 
@@ -68,7 +69,13 @@ const SOCIALS = [
   },
 ];
 
+// The homepage (brand film) and the fragrance wall are single full-screen scenes with no footer.
+const FULL_SCREEN_PAGES = ["/", "/fragrances"];
+
 export default function Footer() {
+  const pathname = usePathname();
+  if (FULL_SCREEN_PAGES.includes(pathname)) return null;
+
   return (
     <footer className={styles.footer}>
       <AnimateIn className={styles.ctaCard}>

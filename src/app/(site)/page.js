@@ -1,15 +1,4 @@
 import Hero from "@/components/home/Hero";
-import HomeBanner from "@/components/home/HomeBanner";
-import CinematicShowcase from "@/components/home/CinematicShowcase";
-import AboutTeaser from "@/components/home/AboutTeaser";
-import WorldGrid from "@/components/home/WorldGrid";
-import FindYourEssence from "@/components/home/FindYourEssence";
-import HomeReels from "@/components/home/HomeReels";
-import DiscoveryFeature from "@/components/home/DiscoveryFeature";
-import Testimonials from "@/components/home/Testimonials";
-import PressStrip from "@/components/home/PressStrip";
-import StackedBanners from "@/components/ui/StackedBanners";
-import { getProducts } from "@/lib/dataStore";
 
 export const metadata = {
   title: "Feminista — Modern Femininity, Composed",
@@ -25,37 +14,11 @@ export const metadata = {
   },
 };
 
-export default async function Home() {
-  const products = await getProducts();
-
+// The homepage is only the brand film and one way in: "Enter the world of Feminista" leads to /fragrances.
+export default function Home() {
   return (
     <main>
       <Hero />
-      <CinematicShowcase products={products.filter((p) => p.family !== "set")} />
-      <AboutTeaser
-        stacked
-        eyebrow="About Us"
-        heading="Who is she"
-        description={
-          <>
-            She is never just one thing. Neither is Feminista.
-            <br />
-            A world of fragrances for every side of her — the familiar, the unexpected, and the ones she keeps to
-            herself.
-          </>
-        }
-        image="/images/who-is-she-locken.webp"
-        image2="/images/who-is-she-legs.webp"
-      />
-      <StackedBanners>
-        <DiscoveryFeature product={products.find((p) => p.family === "set")} />
-        <HomeBanner fullScreen />
-        <FindYourEssence products={products} />
-      </StackedBanners>
-      <WorldGrid />
-      <HomeReels />
-      <PressStrip />
-      <Testimonials />
     </main>
   );
 }

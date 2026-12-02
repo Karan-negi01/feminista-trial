@@ -1,0 +1,622 @@
+/* The fragrance wall: a full-screen night scene. The wall plate (photograph, its glow copy and hit zones)
+   moves like a camera into a niche, where the matching close-up takes over; the copy sits above both. */
+
+@property --cx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --cy {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --rx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 10%;
+}
+
+@property --ry {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 30%;
+}
+
+.world {
+  --ink: #efe9e1;
+  --muted: rgba(239, 233, 225, 0.62);
+  --faint: rgba(239, 233, 225, 0.12);
+  --bg: #0b0a0c;
+  --accent: #d9a45e;
+  --edge: clamp(24px, 4.2vw, 64px);
+  --wall-ease: cubic-bezier(0.22, 0.7, 0.16, 1);
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-wall-sans);
+}
+
+/* Top and floor shading so the header and the copy always read. */
+.world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(6, 5, 7, 0.82), rgba(6, 5, 7, 0) 30%),
+    linear-gradient(180deg, rgba(6, 5, 7, 0.55), rgba(6, 5, 7, 0) 16%);
+  transition: opacity 0.8s;
+}
+
+.layer,
+.detailLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.plate,
+.detailPlate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.wall,
+.glow,
+.detail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.wall,
+.glow {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade, 0%));
+  mask-image: linear-gradient(180deg, transparent 0, #000 var(--fade, 0%));
+}
+
+.wall {
+  opacity: 0;
+  transition: opacity 1.2s var(--wall-ease);
+}
+
+.ready .wall {
+  opacity: 1;
+}
+
+/* The lit niche: a brighter copy of the same photograph through a soft ellipse; no drawn edge of light. */
+.glow {
+  pointer-events: none;
+  opacity: 0;
+  filter: brightness(1.42) saturate(1.14) contrast(1.04);
+  transition:
+    opacity 0.7s var(--wall-ease),
+    --cx 0.7s var(--wall-ease),
+    --cy 0.7s var(--wall-ease),
+    --rx 0.7s var(--wall-ease),
+    --ry 0.7s var(--wall-ease);
+  -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), #000 0, #000 45%, transparent 100%);
+  mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), #000 0, #000 45%, transparent 100%);
+}
+
+/* The rest of the wall settles a little while one niche is lit. */
+.dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgb(5, 4, 6);
+  transition:
+    opacity 0.8s var(--wall-ease),
+    --cx 0.7s var(--wall-ease),
+    --cy 0.7s var(--wall-ease),
+    --rx 0.7s var(--wall-ease),
+    --ry 0.7s var(--wall-ease);
+  -webkit-mask-image: radial-gradient(
+    calc(var(--rx) * 2.1) calc(var(--ry) * 1.35) at var(--cx) var(--cy),
+    transparent 0,
+    transparent 40%,
+    #000 100%
+  );
+  mask-image: radial-gradient(calc(var(--rx) * 2.1) calc(var(--ry) * 1.35) at var(--cx) var(--cy), transparent 0, transparent 40%, #000 100%);
+}
+
+.lit .glow {
+  opacity: 1;
+}
+
+.lit .dim {
+  opacity: 0.42;
+}
+
+/* ---------- Hit zones ---------- */
+.zones {
+  position: absolute;
+  inset: 0;
+}
+
+.zone {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zone:focus-visible {
+  outline: 1px solid rgba(239, 233, 225, 0.5);
+  outline-offset: 4px;
+}
+
+.tag {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 10px);
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  transition:
+    opacity 0.45s var(--wall-ease),
+    transform 0.45s var(--wall-ease);
+}
+
+.tag b {
+  display: block;
+  font: 400 clamp(15px, 1.25vw, 22px) / 1.1 var(--font-wall-serif);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.tag i {
+  display: block;
+  margin-top: 7px;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoneOn .tag {
+  opacity: 1;
+  transform: translate(-50%, 16px);
+}
+
+/* ---------- Close-up ---------- */
+.detailLayer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.detailPlate {
+  width: auto;
+  height: auto;
+}
+
+/* Darkens the left for the sheet; on phones the bottom. */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 7, 9, 0.88) 0%, rgba(8, 7, 9, 0.62) 26%, rgba(8, 7, 9, 0) 52%);
+}
+
+/* ---------- Copy ---------- */
+.intro {
+  position: absolute;
+  z-index: 3;
+  left: var(--edge);
+  bottom: clamp(30px, 7vh, 84px);
+  max-width: 34rem;
+  transition:
+    opacity 0.6s var(--wall-ease),
+    transform 0.8s var(--wall-ease);
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.introTitle {
+  margin-top: 16px;
+  font-family: var(--font-wall-serif);
+  font-weight: 400;
+  font-size: clamp(34px, 3.6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.introTitle em,
+.sheetTitle em {
+  font-family: var(--font-wall-italic);
+  font-style: italic;
+  color: var(--accent);
+  transition: color 0.6s;
+}
+
+.lede {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hint {
+  position: absolute;
+  z-index: 3;
+  right: var(--edge);
+  bottom: clamp(34px, 7.4vh, 88px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: opacity 0.6s;
+}
+
+.hintDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transition:
+    background 0.6s,
+    box-shadow 0.6s;
+}
+
+.hintMobile {
+  display: none;
+}
+
+.inDetail .intro {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.inDetail .hint {
+  opacity: 0;
+}
+
+.inDetail::after {
+  opacity: 0.55;
+}
+
+.inDetail .zones {
+  pointer-events: none;
+}
+
+/* ---------- Sheet ---------- */
+.sheet {
+  position: absolute;
+  z-index: 4;
+  left: var(--edge);
+  top: 50%;
+  width: min(27rem, 30vw);
+  transform: translateY(-46%);
+  pointer-events: none;
+}
+
+.sheet > * {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.5s var(--wall-ease),
+    transform 0.7s var(--wall-ease);
+}
+
+.sheetShow {
+  pointer-events: auto;
+}
+
+.sheetShow > * {
+  opacity: 1;
+  transform: none;
+}
+
+.sheetShow > :nth-child(2) {
+  transition-delay: 0.06s;
+}
+
+.sheetShow > :nth-child(3) {
+  transition-delay: 0.12s;
+}
+
+.sheetShow > :nth-child(4) {
+  transition-delay: 0.18s;
+}
+
+.sheetShow > :nth-child(5) {
+  transition-delay: 0.24s;
+}
+
+.sheetShow > :nth-child(6) {
+  transition-delay: 0.3s;
+}
+
+.sheetShow > :nth-child(7) {
+  transition-delay: 0.36s;
+}
+
+.sheetTitle {
+  margin-top: 18px;
+  font-family: var(--font-wall-serif);
+  font-weight: 400;
+  font-size: clamp(40px, 4.4vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.line {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 34ch;
+}
+
+.notes {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--faint);
+}
+
+.notes > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--faint);
+}
+
+.notes dt {
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 3px;
+}
+
+.notes dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.priceValue {
+  font-family: var(--font-wall-serif);
+  font-size: 28px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.priceMeta {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.add,
+.more,
+.back {
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--font-wall-sans);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+
+.add {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.addDone {
+  color: var(--accent);
+}
+
+.add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.more,
+.back {
+  color: var(--muted);
+}
+
+.add:hover,
+.more:hover,
+.back:hover,
+.add:focus-visible,
+.more:focus-visible,
+.back:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.sheetFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pageBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--faint);
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.pageBtn:hover,
+.pageBtn:focus-visible {
+  border-color: var(--muted);
+  outline: none;
+}
+
+.pos {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The bottle on its way to the bag. */
+.flyer {
+  position: fixed;
+  z-index: 200;
+  object-fit: cover;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+@media (orientation: portrait), (max-width: 760px) {
+  .intro {
+    right: var(--edge);
+  }
+
+  .introTitle {
+    font-size: 34px;
+  }
+
+  .hint {
+    left: var(--edge);
+    right: auto;
+    bottom: 16px;
+  }
+
+  .intro {
+    bottom: 48px;
+  }
+
+  .hintDesktop,
+  .hintDot {
+    display: none;
+  }
+
+  .hintMobile {
+    display: inline;
+  }
+
+  .tag i {
+    display: none;
+  }
+
+  .shade {
+    background: linear-gradient(0deg, rgba(8, 7, 9, 0.97) 0%, rgba(8, 7, 9, 0.9) 44%, rgba(8, 7, 9, 0) 62%);
+  }
+
+  .sheet {
+    top: auto;
+    bottom: 20px;
+    right: var(--edge);
+    width: auto;
+    transform: none;
+  }
+
+  .sheetTitle {
+    margin-top: 10px;
+    font-size: 40px;
+  }
+
+  .line {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .notes {
+    margin-top: 12px;
+  }
+
+  .notes > div {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    padding: 7px 0;
+  }
+
+  .price {
+    margin-top: 12px;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
+
+  .sheetFoot {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet > * {
+    transition: none;
+  }
+}
