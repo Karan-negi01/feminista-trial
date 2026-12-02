@@ -495,7 +495,7 @@ class Sparks {
     this.points = new THREE.Points(g, this.mat);
     this.points.frustumCulled = false;
   }
-  emit(o) { if (NO_DUST) return; const i = this.cursor; this.cursor = (i + 1) % this.n; o.age = -(o.delay || 0); this.p[i] = o; }
+  emit(o) { if (NO_DUST && !o.spray) return; const i = this.cursor; this.cursor = (i + 1) % this.n; o.age = -(o.delay || 0); this.p[i] = o; }
   clear() { this.p.fill(null); }
   update(dt) {
     for (let i = 0; i < this.n; i++) {
@@ -554,13 +554,13 @@ class Mist {
     });
     this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 5;
   }
-  burst(p0, dir, n) {
+  burst(p0, dir, n, k = 1) {
     for (let i = 0; i < n; i++) {
       const v = dir.clone().multiplyScalar(rand(2.2, 4.8));
       const perp = V(rand(-1, 1), rand(-1, 1), rand(-1, 1)); perp.addScaledVector(dir, -perp.dot(dir)).normalize().multiplyScalar(rand(0, 1) * v.length() * .26);
       v.add(perp);
       const k = this.cursor; this.cursor = (k + 1) % this.n;
-      this.p[k] = { p: p0.clone(), v, age: -rand(0, .28), life: rand(1.8, 3.6), s0: rand(.05, .1), s1: rand(.45, 1), a: rand(.025, .06), r: rand(0, 6), rv: rand(-.7, .7) };
+      this.p[k] = { p: p0.clone(), v, age: -rand(0, .28), life: rand(1.8, 3.6), s0: rand(.05, .1), s1: rand(.45, 1), a: rand(.025, .06) * k, r: rand(0, 6), rv: rand(-.7, .7) };
     }
   }
   clear() { this.p.fill(null); }
@@ -779,16 +779,29 @@ function spray(r) {
   plume.scale.set(L, L * .5, 1); plume.material.color.copy(tint);
   plumeT = 0; plumeP0.copy(p0); plumeDir.copy(dir);
   // 2. thousands of atomised droplets: fast out of the nozzle, slowing, spreading in a cone, drifting down a touch
-  const n = PREVIEW ? 650 : 1400;
+  // In the wall's niche the spray must read like a real one at a glance: more, slightly larger droplets.
+  const n = PREVIEW ? 650 : NO_DUST ? 2400 : 1400;
   for (let i = 0; i < n; i++) {
     const dist = L * Math.pow(Math.random(), .7) * rand(.85, 1.2);
     const cone = dist * .32 * Math.sqrt(Math.random()), ang = rand(0, TAU);
     const perp = V(0, Math.cos(ang), Math.sin(ang)).applyQuaternion(r.group.quaternion).multiplyScalar(cone);
     const end = p0.clone().addScaledVector(dir, dist).add(perp); end.y -= dist * dist * .03;
     const mid = p0.clone().addScaledVector(dir, dist * .55).addScaledVector(perp, .4);
-    sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.5, 1.2), delay: rand(0, .3), size: LIGHT ? rand(.03, .065) : rand(.005, .012), alpha: LIGHT ? rand(.55, 1) : rand(.35, .8), color: tint, fadeIn: 10 });
+    sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(.5, 1.2), delay: rand(0, .3), size: LIGHT ? rand(.03, .065) : NO_DUST ? rand(.008, .02) : rand(.005, .012), alpha: LIGHT ? rand(.55, 1) : NO_DUST ? rand(.5, 1) : rand(.35, .8), color: tint, fadeIn: 10, spray: true });
   }
-  // 3. the haze that lingers after the jet
+  // 3. the haze that lingers after the jet: a soft white cloud of vapour that drifts out, hangs and fades
+  // In the wall's niche, a second, slower cloud of finer droplets hangs in the air a moment and settles,
+  // the way a real spray of perfume lingers after the jet.
+  if (NO_DUST) {
+    for (let i = 0; i < 900; i++) {
+      const dist = L * .75 * Math.pow(Math.random(), .9) * rand(.6, 1.1);
+      const cone = dist * .42 * Math.sqrt(Math.random()), ang = rand(0, TAU);
+      const perp = V(0, Math.cos(ang), Math.sin(ang)).applyQuaternion(r.group.quaternion).multiplyScalar(cone);
+      const end = p0.clone().addScaledVector(dir, dist).add(perp); end.y -= rand(.15, .45);
+      const mid = p0.clone().addScaledVector(dir, dist * .7).addScaledVector(perp, .8);
+      sparks.emit({ a: p0.clone(), b: mid, c: end, life: rand(1.6, 2.9), delay: rand(.05, .35), size: rand(.012, .03), alpha: rand(.12, .32), color: tint, fadeIn: 6, ease: true, spray: true });
+    }
+  }
 
 }
 
