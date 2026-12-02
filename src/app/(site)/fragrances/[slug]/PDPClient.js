@@ -15,12 +15,6 @@ import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
 import { NICHE_PRODUCTS } from "../wallConfig";
 
-// A campaign image for products whose admin entry has no banner of their own.
-const CAMPAIGN_FALLBACK = {
-  vers: "/images/collection-banner-cat.webp",
-  "discovery-set": "/images/discovery-set-banner.webp",
-};
-
 // One picture per tier of notes; products without a set here show the description alone.
 const NOTE_IMAGES = {
   locken: { top: "/images/notes/locken-top.webp", heart: "/images/notes/locken-heart.webp", base: "/images/notes/locken-base.webp" },
@@ -93,9 +87,8 @@ export default function PDPClient({ product, related }) {
       ),
     },
   ].filter((item) => item.body);
-  // Below the fold, in the manner of a house product page: one campaign image, then the full description
-  // with a picture for each tier of notes, then how to apply, questions and ingredients.
-  const campaign = product.bannerImage || CAMPAIGN_FALLBACK[product.slug];
+  // Below the fold, in the manner of a house product page: the full description with a picture for each
+  // tier of notes, then how to apply, questions and ingredients.
   const tierImages = NOTE_IMAGES[product.slug];
   const tiers = [
     { label: "Top Notes", key: "top" },
@@ -345,12 +338,6 @@ export default function PDPClient({ product, related }) {
 
         </AnimateIn>
       </div>
-
-      {campaign && (
-        <section className={styles.campaign} aria-hidden="true">
-          <Image src={campaign} alt="" fill sizes="100vw" className={styles.campaignImg} />
-        </section>
-      )}
 
       <section className={styles.describe}>
         {below.map((item, i) => (

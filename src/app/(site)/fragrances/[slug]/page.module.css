@@ -361,28 +361,12 @@
   margin-top: 4px;
 }
 
-/* ---------- Campaign image ---------- */
-
-.campaign {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: 92vh;
-  margin-top: 56px;
-  overflow: hidden;
-  background: var(--noir);
-}
-
-.campaignImg {
-  object-fit: cover;
-}
-
 /* ---------- Description, notes and questions ---------- */
 
 .describe {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 24px 28px 72px;
+  padding: 56px 28px 72px;
 }
 
 .describeFold {
@@ -589,10 +573,6 @@
   }
   .relatedGrid {
     grid-template-columns: 1fr;
-  }
-  .campaign {
-    aspect-ratio: 4 / 5;
-    margin-top: 40px;
   }
   .describe {
     padding: 8px 16px 48px;
