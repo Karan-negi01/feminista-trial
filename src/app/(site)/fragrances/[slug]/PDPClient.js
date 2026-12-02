@@ -13,6 +13,7 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useToast } from "@/context/ToastContext";
 import { useRouter } from "next/navigation";
+import { NICHE_PRODUCTS } from "../wallConfig";
 
 export default function PDPClient({ product, related }) {
   // Each fragrance is sold as one variant (the last entry); no size choice is shown.
@@ -26,6 +27,9 @@ export default function PDPClient({ product, related }) {
   const router = useRouter();
   const wished = isWishlisted(product.id);
   const size = product.sizes[sizeIdx];
+  // Back to the fragrance wall, opened on this product's own niche when it has one.
+  const niche = NICHE_PRODUCTS.findIndex((n) => n.slug === product.slug);
+  const wallHref = niche >= 0 ? `/fragrances#${String(niche + 1).padStart(2, "0")}` : "/fragrances";
 
   function handleAddToCart() {
     addToCart(product, size, qty);
@@ -70,6 +74,9 @@ export default function PDPClient({ product, related }) {
 
   return (
     <main>
+      <nav className={styles.wallBack} aria-label="Breadcrumb">
+        <Link href={wallHref}>← Back to the wall</Link>
+      </nav>
       <div className={styles.top}>
         {/* Desktop: a tall hero that stays pinned, beside a column of the remaining shots that scrolls
             past it. Mobile: every image in one swipeable row. */}

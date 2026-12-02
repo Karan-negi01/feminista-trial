@@ -217,6 +217,17 @@
   height: auto;
 }
 
+/* Over the bottle in every close-up (they all sit centred, from about a quarter to seven-eighths down). */
+.bottleLink {
+  position: absolute;
+  left: 37%;
+  top: 25%;
+  width: 26%;
+  height: 62%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 /* Darkens the left for the sheet; on phones the bottom. */
 .shade {
   position: absolute;

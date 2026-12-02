@@ -482,6 +482,15 @@ export default function FragranceWall({ products }) {
             decoding="async"
             draggable={false}
           />
+          {/* The bottle in the close-up opens its product page. */}
+          {sheet && current >= 0 && (
+            <Link
+              href={`/fragrances/${sheet.product.slug}`}
+              className={styles.bottleLink}
+              aria-label={`View ${sheet.product.name}`}
+              tabIndex={-1}
+            />
+          )}
         </div>
       </div>
 
@@ -559,7 +568,7 @@ function Sheet({ item, index, total, shown, added, onAdd, onBack, onStep }) {
           {product.comingSoon ? "Coming soon" : added ? "Added ✓" : "Add to bag →"}
         </button>
         <Link href={`/fragrances/${product.slug}`} className={styles.more}>
-          Full details
+          View the fragrance →
         </Link>
       </div>
       <div className={styles.sheetFoot}>
