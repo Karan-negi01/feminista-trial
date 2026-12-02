@@ -20,7 +20,8 @@
   /* The pinned offset below the site header, shared by the hero image and the info panel. */
   --pin-top: 110px;
   display: grid;
-  grid-template-columns: 1fr 1fr minmax(340px, 420px);
+  /* The info column takes a larger share so the details read comfortably; the two image columns give way. */
+  grid-template-columns: 1fr 1fr minmax(400px, min(560px, 33vw));
   gap: 8px;
   align-items: start;
   padding: 24px 16px 40px;
@@ -563,7 +564,7 @@
 
 @media (max-width: 1100px) {
   .top {
-    grid-template-columns: 1fr 1fr minmax(300px, 340px);
+    grid-template-columns: 1fr 1fr minmax(320px, 380px);
   }
   .info {
     padding-left: 20px;
