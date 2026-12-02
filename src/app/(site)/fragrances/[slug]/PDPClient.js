@@ -29,6 +29,40 @@ export default function PDPClient({ product, related }) {
   const size = product.sizes[sizeIdx];
   // Back to the fragrance wall, opened on this product's own niche when it has one.
   const niche = NICHE_PRODUCTS.findIndex((n) => n.slug === product.slug);
+  // Collapsible details beside the purchase controls; a section without content is left out.
+  const noteRows = [
+    ["Top", product.notes?.top],
+    ["Heart", product.notes?.heart],
+    ["Base", product.notes?.base],
+  ].filter(([, list]) => list?.length);
+  const details = [
+    { title: "The Fragrance", body: product.shortDescription && <p>{product.shortDescription}</p> },
+    {
+      title: "Fragrance Notes",
+      body: noteRows.length > 0 && (
+        <dl className={styles.foldNotes}>
+          {noteRows.map(([label, list]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{list.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    },
+    { title: "How to Wear", body: product.howToWear && <p>{product.howToWear}</p> },
+    { title: "Ingredients", body: product.ingredients && <p className={styles.foldSmall}>{product.ingredients}</p> },
+    {
+      title: "Shipping & Returns",
+      body: (
+        <p>
+          Complimentary shipping across India, delivered within 7 days. As fragrances cannot be resold once
+          dispatched, all sales are final; if your order arrives damaged, write to us within 48 hours for a
+          replacement.
+        </p>
+      ),
+    },
+  ].filter((item) => item.body);
   const wallHref = niche >= 0 ? `/fragrances#${String(niche + 1).padStart(2, "0")}` : "/fragrances";
 
   function handleAddToCart() {
@@ -201,6 +235,18 @@ export default function PDPClient({ product, related }) {
               </svg>
               <span>100% authentic, always</span>
             </div>
+          </div>
+
+          <div className={styles.accordion}>
+            {details.map((item, i) => (
+              <details key={item.title} className={styles.fold} open={i === 0}>
+                <summary className={styles.foldHead}>
+                  <span>{item.title}</span>
+                  <span className={styles.foldIcon} aria-hidden="true" />
+                </summary>
+                <div className={styles.foldBody}>{item.body}</div>
+              </details>
+            ))}
           </div>
 
         </AnimateIn>

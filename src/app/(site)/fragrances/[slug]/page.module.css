@@ -92,7 +92,12 @@
 .info {
   position: sticky;
   top: var(--pin-top);
-  padding: 6px 0 0 32px;
+  padding: 6px 10px 24px 32px;
+  /* With the details open the panel can outgrow the screen; it then scrolls within itself while pinned. */
+  max-height: calc(100vh - var(--pin-top));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .expression {
@@ -246,6 +251,106 @@
 .trustItem svg {
   color: var(--gold-deep);
   flex-shrink: 0;
+}
+
+/* ---------- Collapsible details ---------- */
+
+.accordion {
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+
+.foldHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: color 0.3s var(--ease);
+}
+
+.foldHead::-webkit-details-marker {
+  display: none;
+}
+
+.foldHead:hover,
+.foldHead:focus-visible {
+  color: var(--wine);
+  outline: none;
+}
+
+/* A plus that turns into a minus when open. */
+.foldIcon {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.foldIcon::before,
+.foldIcon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.3s var(--ease);
+}
+
+.foldIcon::after {
+  transform: rotate(90deg);
+}
+
+.fold[open] .foldIcon::after {
+  transform: rotate(0deg);
+}
+
+.foldBody {
+  padding: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.foldSmall {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.foldNotes {
+  margin: 0;
+}
+
+.foldNotes > div {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.foldNotes dt {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-top: 2px;
+}
+
+.foldNotes dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 .stockNote {
@@ -499,6 +604,8 @@
   .info {
     position: static;
     padding-left: 0;
+    max-height: none;
+    overflow: visible;
   }
   .relatedGrid {
     grid-template-columns: 1fr;
