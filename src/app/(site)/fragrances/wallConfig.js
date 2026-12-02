@@ -43,8 +43,8 @@ export const NICHE_PRODUCTS = [
 // [centre x, floor y, height] of the bottle on WALL, so the camera can bring it to exactly where the fusion
 // draws it. A niche without an entry (the Discovery Set) opens on its close-up instead.
 export const FUSION = [
-  { p: 1, bottle: [0.1653, 0.6315, 0.2617] },
-  { p: 0, bottle: [0.3913, 0.6315, 0.25] },
-  { p: 2, bottle: [0.6174, 0.6315, 0.2435], tall: 1.05 },
+  { p: 1, bottle: [0.1649, 0.6361, 0.2678] },
+  { p: 0, bottle: [0.3923, 0.6332, 0.2508] },
+  { p: 2, bottle: [0.6188, 0.6344, 0.2449], tall: 1.05 },
   null,
 ];

@@ -16,6 +16,9 @@ const EMBED = qs.has('embed');
 const SPRAY = qs.has('spray');                                   // embedded on a perfume page: only cap off, two sprays, cap on
 const NICHE = qs.has('niche');                                   // the House wall, opened full page: the bottle stands in its own niche
 const SOLO = qs.has('solo') || SPRAY || NICHE;
+// Feminista site: in the wall's niche the notes still spiral in like a tornado, but without the sparkling dust
+// (the spark trails and the funnel of light points above the neck).
+const NO_DUST = NICHE;
 if (SOLO) document.body.classList.add('solo');
 if (SPRAY) document.body.classList.add('spray-only');
 if (NICHE) document.body.classList.add('niche');
@@ -369,7 +372,8 @@ const UNTONE = `uniform float uExp;
     mat3 Ai = mat3(1.764741, -.147028, -.036337, -.675778, 1.160252, -.162436, -.088963, -.013224, 1.198773);
     vec3 y = clamp(Bi * c, 0., .98); vec3 a = 1. - .983729 * y, b = .0245786 - .4329510 * y, k = -.000090537 - .238081 * y;
     vec3 v = (-b + sqrt(max(b * b - 4. * a * k, 0.))) / (2. * a); return max(Ai * v, 0.) / uExp; }`;
-const WALL = [{ img: 'assets/wall-vers.webp', cap: .7312, pad: .06, bw: .7882 }, { img: 'assets/wall-locken.webp?v=4', cap: .7154, pad: .05751, bw: .831 }, { img: 'assets/wall-fresca.webp?v=3', cap: .6883, pad: .05599, bw: .8075 }];
+// Feminista site: the bottles are cut from the site's own wall close-ups, so the niche opens on the same bottle.
+const WALL = [{ img: 'assets/bottle-vers-wall.webp', cap: .7229, pad: .0607, bw: .7882 }, { img: 'assets/bottle-locken-wall.webp', cap: .684, pad: .0591, bw: .831 }, { img: 'assets/bottle-fresca-wall.webp', cap: .697, pad: .0598, bw: .8075 }];
 function wallMat(m) { m.uniforms.uExp = { value: renderer.toneMappingExposure / .6 };
   m.fragmentShader = `uniform sampler2D map; uniform float uFlash, uOpacity; uniform vec3 uColor; varying vec2 vUv; ${UNTONE}
     void main(){ vec4 t = texture2D(map, vUv); if (t.a < .02) discard; gl_FragColor = vec4(untone(t.rgb) * (1. + uFlash * .3) + uColor * uFlash * .12 * t.a, t.a * uOpacity); }`; }
@@ -402,7 +406,8 @@ const rigs = PERFUMES.map((p, i) => {
 });
 // the niche: the wall's own photograph, bottle taken out, on a plane just behind the bottle and exactly its size on the wall,
 // so the zoom from the wall runs straight into it. The picture is un-tone-mapped so its colours arrive as photographed.
-const NZ = -.45, NPIC = [{ src: 'assets/niche-vers.webp', floor: .8301, cx: .5114, h: .4213 }, { src: 'assets/niche-locken.webp', floor: .8329, cx: .5022, h: .4396 }, { src: 'assets/niche-fresca.webp', floor: .8315, cx: .4952, h: .4513, tall: 1.05 }];
+// Feminista site: each niche is the wall's own close-up with its bottle removed (ar: the picture's aspect).
+const NZ = -.45, NPIC = [{ src: 'assets/niche-vers-wall.webp', floor: .8516, cx: .5127, h: .5573, ar: 1376 / 768 }, { src: 'assets/niche-locken-wall.webp', floor: .8581, cx: .5287, h: .5951, ar: 1376 / 768 }, { src: 'assets/niche-fresca-wall.webp', floor: .8542, cx: .4942, h: .5443, ar: 1376 / 768, tall: 1.05 }];
 const NVIEW = () => (innerWidth < 760 ? { x: .5, y: .4686, b: .34 } : { x: .58, y: .8824, b: .6 });   // a hair above the page's own numbers: the camera looks slightly down
 let nichePlane = null, nichePic = null;
 if (NICHE) { nichePic = NPIC[qs.has('p') ? +qs.get('p') : 1];
@@ -490,7 +495,7 @@ class Sparks {
     this.points = new THREE.Points(g, this.mat);
     this.points.frustumCulled = false;
   }
-  emit(o) { const i = this.cursor; this.cursor = (i + 1) % this.n; o.age = -(o.delay || 0); this.p[i] = o; }
+  emit(o) { if (NO_DUST) return; const i = this.cursor; this.cursor = (i + 1) % this.n; o.age = -(o.delay || 0); this.p[i] = o; }
   clear() { this.p.fill(null); }
   update(dt) {
     for (let i = 0; i < this.n; i++) {
@@ -986,7 +991,7 @@ function frame(t, dt) {
     funnel.pos[i * 3] = Math.cos(ang) * rad; funnel.pos[i * 3 + 1] = r.neckY + .04 + u * 1.15; funnel.pos[i * 3 + 2] = Math.sin(ang) * rad * .8;
     funnel.col[i * 3] = d.color.r; funnel.col[i * 3 + 1] = d.color.g; funnel.col[i * 3 + 2] = d.color.b;
     funnel.size[i] = d.z * (.6 + .8 * u);
-    funnel.alpha[i] = fa * .55 * smooth(0, .08, u) * (1 - smooth(.75, 1, u));
+    funnel.alpha[i] = NO_DUST ? 0 : fa * .55 * smooth(0, .08, u) * (1 - smooth(.75, 1, u));
   }
   funnel.flush();
   // inside the glass every note keeps its colour and swirls, until they become one
@@ -1080,7 +1085,7 @@ function resize() {
   camera.aspect = w / h;
   const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   baseDist = Math.max(2.55 / halfH, 2.9 / (halfH * camera.aspect));
-  if (NICHE) { baseDist = BOTTLE_H / (2 * halfH * NVIEW().b * (nichePic.tall || 1)); const k = (baseDist - NZ) / baseDist, cy = .35, ph = BOTTLE_H / nichePic.h * k, pw = ph * 1140 / 712;
+  if (NICHE) { baseDist = BOTTLE_H / (2 * halfH * NVIEW().b * (nichePic.tall || 1)); const k = (baseDist - NZ) / baseDist, cy = .35, ph = BOTTLE_H / nichePic.h * k, pw = ph * (nichePic.ar || 1140 / 712);
     nichePlane.scale.set(pw, ph, 1); nichePlane.position.set((.5 - nichePic.cx) * pw, cy + (FLOOR_Y - cy) * k + (nichePic.floor - .5) * ph, NZ); }
   if (SPRAY) baseDist = Math.max(BOTTLE_H / (2 * halfH * .56), 2.75 / (halfH * camera.aspect));
   if (STAGE) { baseDist = Math.max(BOTTLE_H / (2 * halfH * (w < 760 ? .36 : LAB ? .56 : .5)), 3.1 / (halfH * camera.aspect)); stageBg.material.uniforms.uScreen.value = w / h; }
