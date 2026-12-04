@@ -65,23 +65,32 @@ const PILLARS = [
 export default function OurStoryPage() {
   return (
     <main className={styles.page}>
-      <section className={styles.sec}>
-        <div className={`${styles.wrap} ${styles.two}`}>
-          <AnimateIn as="h1" className={styles.h2}>
-            Femininity has never belonged to a <em>single definition</em>
+      {/* The opening: a centred statement, a hairline, then the two paragraphs side by side across a rule. */}
+      <section className={`${styles.sec} ${styles.opening}`}>
+        <div className={styles.wrap}>
+          <AnimateIn className={styles.openingHead}>
+            <p className={styles.eyebrow}>The House of Feminista</p>
+            <h1 className={styles.openingTitle}>
+              Femininity has never belonged to a <em>single definition</em>
+            </h1>
+            <span className={styles.openingRule} aria-hidden="true" />
           </AnimateIn>
-          <AnimateIn delay={0.1}>
-            <p className={styles.lede}>
-              Feminista is built on a simple belief: femininity has never belonged to a single definition. It is
-              layered, ever-changing, and beautifully individual. There is beauty in her contrasts, mystery in her
-              choices, and something unexpected in every side of her.
-            </p>
-            <p className={styles.lede}>
-              Our fragrances explore these many expressions through notes that unfold, contrasts that surprise, and
-              impressions that stay. Each fragrance reveals its own character, one layer at a time. Because there is
-              always more to her than the first impression.
-            </p>
-          </AnimateIn>
+          <div className={styles.openingBody}>
+            <AnimateIn delay={0.1}>
+              <p className={`${styles.lede} ${styles.dropCap}`}>
+                Feminista is built on a simple belief: femininity has never belonged to a single definition. It is
+                layered, ever-changing, and beautifully individual. There is beauty in her contrasts, mystery in her
+                choices, and something unexpected in every side of her.
+              </p>
+            </AnimateIn>
+            <AnimateIn delay={0.2}>
+              <p className={styles.lede}>
+                Our fragrances explore these many expressions through notes that unfold, contrasts that surprise, and
+                impressions that stay. Each fragrance reveals its own character, one layer at a time. Because there is
+                always more to her than the first impression.
+              </p>
+            </AnimateIn>
+          </div>
         </div>
       </section>
 

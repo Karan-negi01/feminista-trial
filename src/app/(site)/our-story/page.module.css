@@ -3,7 +3,7 @@
 .page {
   --edge: clamp(20px, 5vw, 88px);
   --max: 1360px;
-  color: rgba(9, 9, 9, 0.88);
+  color: var(--ink);
 }
 
 .wrap {
@@ -68,7 +68,7 @@
   font-size: 15.5px;
   line-height: 1.7;
   max-width: 46ch;
-  color: rgba(9, 9, 9, 0.7);
+  color: var(--noir-80);
 }
 
 .lede + .lede {
@@ -88,13 +88,74 @@
   padding-top: clamp(64px, 8vw, 128px);
 }
 
-/* Two-column intro */
+/* The opening */
 
-.two {
+.opening {
+  text-align: center;
+}
+
+.openingHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.openingTitle {
+  margin-top: 22px;
+  max-width: 17ch;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 76px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--noir);
+  text-wrap: balance;
+}
+
+.openingTitle em {
+  font-style: italic;
+  color: var(--wine);
+}
+
+.openingRule {
+  display: block;
+  width: 1px;
+  height: 64px;
+  margin: 40px 0 48px;
+  background: linear-gradient(180deg, var(--wine), transparent);
+}
+
+.openingBody {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(40px, 6vw, 110px);
-  align-items: start;
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.openingBody > :first-child {
+  padding-right: clamp(28px, 4vw, 60px);
+  border-right: 1px solid var(--line);
+}
+
+.openingBody > :last-child {
+  padding-left: clamp(28px, 4vw, 60px);
+}
+
+.openingBody .lede {
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+/* the first letter of the story, set large in the display serif */
+.dropCap::first-letter {
+  float: left;
+  margin: 6px 12px 0 0;
+  font-family: var(--font-serif);
+  font-size: 64px;
+  line-height: 0.8;
+  color: var(--wine);
 }
 
 /* Trio of figures */
@@ -217,14 +278,25 @@
     padding-top: 0;
   }
 
-  .two,
   .trio,
-  .pillars {
+  .pillars,
+  .openingBody {
     grid-template-columns: 1fr;
   }
 
-  .two {
-    gap: 28px;
+  .openingBody > :first-child {
+    padding: 0 0 26px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .openingBody > :last-child {
+    padding: 26px 0 0;
+  }
+
+  .openingRule {
+    height: 44px;
+    margin: 28px 0 32px;
   }
 
   .trio {

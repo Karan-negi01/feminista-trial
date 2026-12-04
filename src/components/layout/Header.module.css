@@ -254,6 +254,11 @@
   padding: 0 3px;
 }
 
+/* On the noir site the badge is rose, so its count is set dark */
+:global(.noir) .badge {
+  color: #0b0a0c;
+}
+
 .menuBtn {
   position: relative;
   display: flex;
