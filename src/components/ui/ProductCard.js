@@ -37,7 +37,7 @@ export default function ProductCard({ product, index = 0, minimal = false, tall 
     <div className={styles.meta}>
       <div className={styles.expression}>{product.expression}</div>
       <h3 className={styles.name}>{product.name}</h3>
-      <p className={styles.tagline}>{product.tagline}</p>
+      <p className={styles.tagline}>{product.tagline?.replace(/\.\s*$/, "")}</p>
       <div className={styles.priceRow} style={product.comingSoon ? { visibility: "hidden" } : undefined}>
         {product.compareAtPrice ? <span className={styles.compareAt}>{formatINR(product.compareAtPrice)}</span> : null}
         <span>{formatINR(product.price)}</span>
@@ -91,7 +91,7 @@ export default function ProductCard({ product, index = 0, minimal = false, tall 
             <h3 className="sr-only">{product.name}</h3>
             <div className={styles.scrimMinimal} />
             <div className={styles.captionMinimal}>
-              <span className={styles.captionTagline}>{product.tagline}</span>
+              <span className={styles.captionTagline}>{product.tagline?.replace(/\.\s*$/, "")}</span>
               <div className={styles.captionLinks}>
                 {!product.comingSoon && (
                   <button className={styles.discoverBtn} onClick={handleAdd}>

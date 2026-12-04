@@ -36,6 +36,7 @@
 }
 
 .headerTransparent .menuBtn,
+.headerTransparent .iconBtn,
 .headerTransparent .searchIcon {
   color: var(--cream);
 }
@@ -82,6 +83,30 @@
   .topRow {
     padding: 11px 16px;
   }
+}
+
+/* The left of the bar: the search field on wide screens, search and bag icons on phones. */
+.lead {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.leadIcons {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.iconBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 42px;
+  color: var(--ink);
+  transition: color 0.4s var(--ease);
 }
 
 .searchWrap {
@@ -398,6 +423,17 @@
 
 @media (max-width: 900px) {
   .topRow .searchWrap {
+    display: none;
+  }
+  .lead > :not(.leadIcons) {
+    display: none;
+  }
+  .leadIcons {
+    display: flex;
+    margin-left: -8px;
+  }
+  /* the bag carries the cart count here; the wishlist count is inside the menu */
+  .menuBadge {
     display: none;
   }
 }

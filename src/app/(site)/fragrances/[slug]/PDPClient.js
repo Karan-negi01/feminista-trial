@@ -21,6 +21,9 @@ const NOTE_IMAGES = {
   fresca: { top: "/images/notes/fresca-top.webp", heart: "/images/notes/fresca-heart.webp", base: "/images/notes/fresca-base.webp" },
 };
 
+// Headings and taglines end without a full stop (the copy keeps its stops; only the display drops the last one).
+const noStop = (t) => (t ? t.replace(/\.\s*$/, "") : t);
+
 // Phones only: a full-width portrait between the purchase panel and the longer story below it, so the two
 // sets of folds do not run into one another. Each is the gallery's photograph of the bottle in a hand.
 const STORE = "https://euiwydvmsejvaxodlaam.supabase.co/storage/v1/object/public/product-images";
@@ -264,7 +267,7 @@ export default function PDPClient({ product }) {
           <div className={styles.comingSoonInfo}>
             <div className={styles.expression}>{product.expression}</div>
             <h1 className={styles.name}>{product.name}</h1>
-            <p className={styles.tagline}>{product.tagline}</p>
+            <p className={styles.tagline}>{noStop(product.tagline)}</p>
             <Link href="/fragrances" className="btn btn-gold" style={{ marginTop: 8 }}>
               Explore Available Fragrances
             </Link>
@@ -337,7 +340,7 @@ export default function PDPClient({ product }) {
               {product.rating} · {product.reviews} reviews
             </span>
           </div>
-          <p className={styles.tagline}>{product.tagline}</p>
+          <p className={styles.tagline}>{noStop(product.tagline)}</p>
           <div className={styles.price}>
             {product.compareAtPrice && (
               <span style={{ textDecoration: "line-through", color: "var(--ink-faint)", fontSize: 16, marginRight: 10 }}>
@@ -431,7 +434,7 @@ export default function PDPClient({ product }) {
         />
         <figcaption className={styles.interludeCopy}>
           {product.expression && <span className={styles.interludeEyebrow}>{product.expression}</span>}
-          <span className={styles.interludeLine}>{product.moodDescription || product.tagline}</span>
+          <span className={styles.interludeLine}>{noStop(product.moodDescription || product.tagline)}</span>
         </figcaption>
       </figure>
 

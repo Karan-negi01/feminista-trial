@@ -208,7 +208,33 @@ export default function Header() {
       >
         <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ""} ${transparent ? styles.headerTransparent : ""}`}>
         <div className={styles.topRow}>
-          <SearchBar products={products} />
+          <div className={styles.lead}>
+            <SearchBar products={products} />
+            {/* Phones: the search field folds away, so search and the bag sit here as icons. */}
+            <div className={styles.leadIcons}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                aria-label="Open search"
+                onClick={() => {
+                  setMobileOpen(true);
+                  setTimeout(() => document.querySelector(`.${styles.drawerSearch} input`)?.focus(), 380);
+                }}
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <line x1="15.4" y1="15.4" x2="21" y2="21" />
+                </svg>
+              </button>
+              <button type="button" className={styles.iconBtn} aria-label={`Bag, ${count} items`} onClick={openDrawer}>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" />
+                  <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+                </svg>
+                {count > 0 && <span className={styles.badge}>{count}</span>}
+              </button>
+            </div>
+          </div>
 
           <Link href="/" className={styles.logo} aria-label="Feminista home">
             <Image
@@ -222,13 +248,13 @@ export default function Header() {
           </Link>
 
           <button className={styles.menuBtn} aria-label="Open menu" onClick={() => setMobileOpen(true)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
+            {/* two lines, the lower one shorter */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="9" y1="15" x2="21" y2="15" />
             </svg>
             <span className={styles.menuBtnLabel}>Menu</span>
-            {wishCount + count > 0 && <span className={styles.badge}>{wishCount + count}</span>}
+            {wishCount + count > 0 && <span className={`${styles.badge} ${styles.menuBadge}`}>{wishCount + count}</span>}
           </button>
         </div>
       </header>

@@ -69,7 +69,7 @@ export default function OurStoryPage() {
       <section className={styles.sec}>
         <div className={`${styles.wrap} ${styles.two}`}>
           <AnimateIn as="h1" className={styles.h2}>
-            Femininity has never belonged to a <em>single definition.</em>
+            Femininity has never belonged to a <em>single definition</em>
           </AnimateIn>
           <AnimateIn delay={0.1}>
             <p className={styles.lede}>
@@ -135,7 +135,7 @@ export default function OurStoryPage() {
         <AnimateIn className={`${styles.wrap} ${styles.center}`}>
           <p className={styles.eyebrow}>The collection</p>
           <h2 className={`${styles.h1} ${styles.closingTitle}`}>
-            She is never just one thing. <em>Neither is Feminista.</em>
+            She is never just one thing. <em>Neither is Feminista</em>
           </h2>
           <Link href="/fragrances" className={styles.btn}>
             Find your essence
