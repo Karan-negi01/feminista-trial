@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
 import AnimateIn from "@/components/ui/AnimateIn";
@@ -131,17 +130,6 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      <section className={`${styles.sec} ${styles.closing}`}>
-        <AnimateIn className={`${styles.wrap} ${styles.center}`}>
-          <p className={styles.eyebrow}>The collection</p>
-          <h2 className={`${styles.h1} ${styles.closingTitle}`}>
-            She is never just one thing. <em>Neither is Feminista</em>
-          </h2>
-          <Link href="/fragrances" className={styles.btn}>
-            Find your essence
-          </Link>
-        </AnimateIn>
-      </section>
     </main>
   );
 }

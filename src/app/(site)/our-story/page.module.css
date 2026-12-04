@@ -1,5 +1,5 @@
 /* Our Story, after the Luxe reference: two-column intro, a trio of figures,
-   three pillars and a sand closing. */
+   and three pillars. */
 .page {
   --edge: clamp(20px, 5vw, 88px);
   --max: 1360px;
@@ -206,38 +206,6 @@
   font-size: 15px;
   line-height: 1.75;
   color: var(--noir-80);
-}
-
-/* Closing */
-
-.closing {
-  background: var(--sand-20);
-}
-
-.closingTitle {
-  margin: 16px auto 30px;
-  max-width: 16ch;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 50px;
-  padding: 0 34px;
-  background: var(--noir);
-  color: var(--ivory);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  transition: background 0.6s var(--ease), color 0.6s var(--ease);
-}
-
-.btn:hover {
-  background: var(--wine);
-  color: var(--ivory);
 }
 
 @media (max-width: 900px) {
