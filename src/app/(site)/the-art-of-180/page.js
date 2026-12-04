@@ -81,20 +81,6 @@ export default function ArtOf180Page() {
         </section>
       ))}
 
-      <section className={styles.banner} data-hide-header>
-        <Image
-          src="/images/art-of-180-locken-loom.webp"
-          alt="Feminista Locken on folded linen beside a hand spindle"
-          fill
-          className={styles.bannerImg}
-          sizes="100vw"
-        />
-        <div className={styles.scrim} />
-        <AnimateIn className={styles.bannerCopy}>
-          <p className={styles.bannerTitle}>Some things only time can perfect.</p>
-        </AnimateIn>
-      </section>
-
     </main>
   );
 }

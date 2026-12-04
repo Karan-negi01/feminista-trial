@@ -1,5 +1,5 @@
 /* The Art of 180 in the Our Story layout: a centred intro, the five phases as alternating
-   image/text rows, a full-screen banner, then the three fragrances. */
+   image/text rows. */
 
 .label {
   display: block;
@@ -95,44 +95,11 @@
   object-position: center;
 }
 
-/* Full-screen banner (the HomeBanner pattern) */
-
-.banner {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  margin-top: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  overflow: hidden;
-}
-
-.bannerImg {
-  object-fit: cover;
-  object-position: 70% center;
-}
-
 .scrim {
   position: absolute;
   inset: 0;
   /* Light art: a soft ivory lift on the left keeps dark copy crisp. */
   background: linear-gradient(90deg, rgba(241, 233, 230, 0.45) 0%, rgba(241, 233, 230, 0.15) 40%, rgba(241, 233, 230, 0) 60%);
-}
-
-.bannerCopy {
-  position: relative;
-  z-index: 1;
-  max-width: 560px;
-  padding: 0 24px 0 64px;
-  color: var(--noir);
-}
-
-.bannerTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 4.6vw, 64px);
-  line-height: 1.05;
 }
 
 @media (max-width: 900px) {
@@ -164,18 +131,13 @@
     max-width: none;
   }
 
-  .banner {
-    margin-top: 40px;
-    align-items: flex-end;
-  }
+  
 
   .scrim {
     background: linear-gradient(0deg, rgba(241, 233, 230, 0.7) 0%, rgba(241, 233, 230, 0.2) 50%, rgba(241, 233, 230, 0) 75%);
   }
 
-  .bannerCopy {
-    padding: 0 24px 48px;
-  }
+  
 
   
 
