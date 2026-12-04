@@ -1,8 +1,5 @@
-/* The whole page runs dark on Noir. The five phases live in PhaseCarousel. */
-.page {
-  background: var(--noir);
-  color: var(--ivory);
-}
+/* The Art of 180 in the Our Story layout: a centred intro, the five phases as alternating
+   image/text rows, a full-screen banner, then the three fragrances. */
 
 .label {
   display: block;
@@ -10,87 +7,138 @@
   font-weight: 500;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--gold-60);
+  color: var(--wine);
   margin-bottom: 18px;
 }
 
-.cover {
-  object-fit: cover;
+/* Intro */
+
+.intro {
+  padding: 40px 24px 96px;
 }
 
-/* Hero */
-
-.hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 100vh;
-  height: 100svh;
-  min-height: 620px;
-  overflow: hidden;
-}
-
-.heroShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, var(--noir) 0%, rgba(9, 9, 9, 0.55) 35%, rgba(9, 9, 9, 0.15) 70%);
-}
-
-.heroCopy {
-  position: relative;
-  z-index: 1;
-  padding: 0 24px clamp(64px, 9vw, 120px);
+.introInner {
+  max-width: 680px;
+  margin: 0 auto;
   text-align: center;
 }
 
-.heroTitle {
-  font-size: clamp(46px, 6.4vw, 104px);
-  line-height: 1;
-  color: var(--ivory);
-  max-width: 13ch;
+.introTitle {
+  font-size: clamp(30px, 3.6vw, 44px);
+  margin-bottom: 30px;
+}
+
+.introText {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  font-size: clamp(20px, 1.8vw, 24px);
+}
+
+/* Phase rows */
+
+.storyRow {
+  /* Half-and-half split, held to a 1400px frame so the photos sit around 640px square. */
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.storyText {
+  padding: 0 40px;
+  text-align: center;
+}
+
+.storyRowReverse .storyText {
+  order: 2;
+}
+
+.storyRowReverse .storyMedia {
+  order: 1;
+}
+
+.phaseTitle {
+  font-size: clamp(30px, 3.2vw, 44px);
+  margin-bottom: 18px;
+}
+
+.highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 1.8vw, 24px);
+  color: var(--wine);
+  margin-bottom: 14px;
+}
+
+.phaseBody {
+  color: var(--ink-soft);
+  line-height: 1.9;
+  font-size: 16.5px;
+  max-width: 560px;
   margin: 0 auto;
 }
 
-/* Short line between images */
-
-.interlude {
-  padding: clamp(120px, 14vw, 200px) 24px;
-  text-align: center;
+.storyImgBox {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
 }
 
-.interludeText {
+.storyImg {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Full-screen banner (the HomeBanner pattern) */
+
+.banner {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  margin-top: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.bannerImg {
+  object-fit: cover;
+  object-position: 70% center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  /* Light art: a soft ivory lift on the left keeps dark copy crisp. */
+  background: linear-gradient(90deg, rgba(241, 233, 230, 0.45) 0%, rgba(241, 233, 230, 0.15) 40%, rgba(241, 233, 230, 0) 60%);
+}
+
+.bannerCopy {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  padding: 0 24px 0 64px;
+  color: var(--noir);
+}
+
+.bannerTitle {
   font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(26px, 2.8vw, 42px);
-  line-height: 1.3;
-  color: rgba(241, 233, 230, 0.85);
-}
-
-/* Quote */
-
-.quote {
-  padding: clamp(120px, 14vw, 200px) 24px;
-  text-align: center;
-  border-top: 1px solid rgba(241, 233, 230, 0.08);
-}
-
-.quoteText {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 4.4vw, 68px);
-  line-height: 1.1;
-  color: var(--ivory);
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.05;
 }
 
 /* Closing: the three fragrances */
 
 .closing {
   padding: clamp(96px, 10vw, 150px) clamp(24px, 6vw, 96px);
-  background: var(--bg);
-}
-
-.closing .label {
-  color: var(--wine);
 }
 
 .closingHead {
@@ -148,14 +196,45 @@
 }
 
 @media (max-width: 900px) {
-  /* Phones: lift the hero title off the bottom edge. */
-  .hero {
-    height: calc(100svh - var(--header-h, 67px));
-    min-height: 520px;
+  .intro {
+    padding-bottom: 40px;
   }
 
-  .heroCopy {
-    padding-bottom: 120px;
+  /* Phones: photo first, its text directly beneath. */
+  .storyRow {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px 16px 40px;
+  }
+
+  .storyMedia,
+  .storyRowReverse .storyMedia {
+    order: -1;
+  }
+
+  .storyRowReverse .storyText {
+    order: 0;
+  }
+
+  .storyText {
+    padding: 0 8px;
+  }
+
+  .phaseBody {
+    max-width: none;
+  }
+
+  .banner {
+    margin-top: 40px;
+    align-items: flex-end;
+  }
+
+  .scrim {
+    background: linear-gradient(0deg, rgba(241, 233, 230, 0.7) 0%, rgba(241, 233, 230, 0.2) 50%, rgba(241, 233, 230, 0) 75%);
+  }
+
+  .bannerCopy {
+    padding: 0 24px 48px;
   }
 
   /* Phones: the three fragrances stack, each card pinning to the top while the next slides over it. */

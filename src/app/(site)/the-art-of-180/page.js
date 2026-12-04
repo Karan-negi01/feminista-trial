@@ -3,7 +3,6 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import AnimateIn from "@/components/ui/AnimateIn";
 import { getProducts } from "@/lib/dataStore";
-import PhaseCarousel from "./PhaseCarousel";
 
 export const metadata = {
   title: "The Art of 180 — Feminista",
@@ -17,7 +16,7 @@ export const metadata = {
   },
 };
 
-// One banner per phase, shown in the carousel. Maturation carries the 180-day highlight.
+// The five phases, each an image/text row in the Our Story pattern. Maturation carries the 180-day highlight.
 const PHASES = [
   {
     title: "Selection",
@@ -56,34 +55,47 @@ export default async function ArtOf180Page() {
   const products = (await getProducts()).filter((p) => p.family !== "set").slice(0, 3);
 
   return (
-    <main className={styles.page}>
-      <section className={styles.hero}>
+    <main>
+      <section className={styles.intro}>
+        <AnimateIn className={styles.introInner}>
+          <span className={styles.label}>The Art of 180</span>
+          <h1 className={styles.introTitle}>Time is our rarest ingredient</h1>
+          <p className={styles.introText}>Nearly six months. One composition. No shortcuts.</p>
+        </AnimateIn>
+      </section>
+
+      {PHASES.map((p, i) => (
+        <section
+          key={p.title}
+          className={`${styles.storyRow} ${i % 2 === 1 ? styles.storyRowReverse : ""}`}
+        >
+          <AnimateIn className={styles.storyText}>
+            <span className={styles.label}>
+              Phase {String(i + 1).padStart(2, "0")} / {String(PHASES.length).padStart(2, "0")}
+            </span>
+            <h2 className={styles.phaseTitle}>{p.title}</h2>
+            {p.highlight && <p className={styles.highlight}>{p.highlight}</p>}
+            <p className={styles.phaseBody}>{p.body}</p>
+          </AnimateIn>
+          <AnimateIn delay={0.1} className={styles.storyMedia}>
+            <div className={styles.storyImgBox}>
+              <Image src={p.image} alt={p.alt} fill className={styles.storyImg} sizes="(max-width: 900px) 100vw, 50vw" />
+            </div>
+          </AnimateIn>
+        </section>
+      ))}
+
+      <section className={styles.banner} data-hide-header>
         <Image
           src="/images/art-of-180-locken-loom.webp"
           alt="Feminista Locken on folded linen beside a hand spindle"
           fill
-          priority
-          className={styles.cover}
+          className={styles.bannerImg}
           sizes="100vw"
         />
-        <div className={styles.heroShade} />
-        <AnimateIn className={styles.heroCopy}>
-          <span className={styles.label}>The Art of 180</span>
-          <h1 className={styles.heroTitle}>Time is our rarest ingredient</h1>
-        </AnimateIn>
-      </section>
-
-      <section className={styles.interlude}>
-        <AnimateIn>
-          <p className={styles.interludeText}>Nearly six months. One composition. No shortcuts.</p>
-        </AnimateIn>
-      </section>
-
-      <PhaseCarousel phases={PHASES} />
-
-      <section className={styles.quote}>
-        <AnimateIn>
-          <p className={styles.quoteText}>Some things only time can perfect.</p>
+        <div className={styles.scrim} />
+        <AnimateIn className={styles.bannerCopy}>
+          <p className={styles.bannerTitle}>Some things only time can perfect.</p>
         </AnimateIn>
       </section>
 
