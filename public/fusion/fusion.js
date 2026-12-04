@@ -364,7 +364,32 @@ function makeSprayer(p) {
   actuator.add(button, groove, insert, cup, nozzle); actuator.position.y = .37;
   g.add(collar, seam, well, stem, actuator);
   g.visible = false;
-  return { g, actuator, nozzle };
+  if (gold) return goldSprayer(g, actuator, nozzle);
+  return { g, actuator, nozzle, rest: .37, dir: new THREE.Vector3(-1, .1, 0) };
+}
+
+// Locken's real atomiser, from the bottle itself: a polished gold collar about as tall as half its width,
+// and on it a slimmer, taller polished gold actuator with a softly domed top and a small dark orifice near
+// its top, facing out a little towards the viewer (the spray leaves that way).
+const ORIFICE = -1.1;   // radians around the actuator from straight left (-x) towards the viewer (+z)
+function goldSprayer(g, actuator, nozzle) {
+  g.clear(); actuator.clear();
+  const polished = new THREE.MeshPhysicalMaterial({ color: '#f2c66e', metalness: 1, roughness: .16, envMap: studio, envMapIntensity: 2.3, clearcoat: .5, clearcoatRoughness: .06 });
+  const dark = new THREE.MeshPhysicalMaterial({ color: '#120e0a', metalness: .2, roughness: .45, envMap: studio, envMapIntensity: .4 });
+  const collar = turned([[.47, -.02], [.5, 0], [.505, .02], [.505, .42], [.5, .44], [.48, .455], [.43, .462], [.36, .465]], polished);
+  const band = turned([[.507, 0], [.512, .006], [.512, .016], [.507, .022]], dark); band.position.y = .05;
+  const well = turned([[.36, 0], [.34, .012], [.3, .016]], dark); well.position.y = .462;
+  const body = turned([[0, 0], [.4, 0], [.42, .012], [.425, .03], [.425, .6], [.42, .63], [.4, .655], [.36, .672], [.28, .684], [.14, .69], [0, .692]], polished);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(.045, 24), new THREE.MeshBasicMaterial({ color: '#050403' }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.045, .062, 32), dark);
+  const face = new THREE.Group(); face.add(hole, ring);
+  const R = .445;   // the orifice insert stands just proud of the actuator wall
+  face.position.set(-Math.cos(ORIFICE) * R, .54, -Math.sin(ORIFICE) * R);   // +z faces the viewer
+  face.lookAt(face.position.x * 2, face.position.y, face.position.z * 2);   // straight out from the side
+  nozzle.position.copy(face.position).multiplyScalar(1.04); nozzle.visible = false;
+  actuator.add(body, face, nozzle); actuator.position.y = .475;
+  g.add(collar, band, well, actuator);
+  return { g, actuator, nozzle, rest: .475, dir: new THREE.Vector3(-.86, .1, .5) };   // the jet reads best leaving to the left, a little towards the viewer
 }
 
 const UNTONE = `uniform float uExp;
@@ -769,7 +794,7 @@ let plumeT = -1; const plumeP0 = V(), plumeDir = V();
 function spray(r) {
   r.group.updateMatrixWorld(true);
   const p0 = V(); r.spray.nozzle.getWorldPosition(p0);
-  const dir = V(-1, .1, 0).applyQuaternion(r.group.quaternion).normalize();
+  const dir = r.spray.dir.clone().applyQuaternion(r.group.quaternion).normalize();
   const tint = LIGHT ? new THREE.Color('#5a5563') : new THREE.Color('#ffffff').lerp(new THREE.Color(current.liquid), .12);
   // 1. the jet: a cone streaked with fine vapour, flashing out over a split second
   const L = 2.3;
@@ -897,7 +922,7 @@ function frame(t, dt) {
   r.spray.g.position.y = r.neckY - r.W * .03 + (1 - land) * 1.6 + bounce;
   let press = 0;
   for (const st of T.sprays) { const k = (t - st) / .35; if (k >= 0 && k < 1) press = Math.sin(Math.PI * k); }
-  r.spray.actuator.position.y = .37 - press * .09;
+  r.spray.actuator.position.y = r.spray.rest - press * .09;
   if (t > T.crimp + .8 && !crimped) { crimped = true; burstAt(r.neckY + r.W * .25, PREVIEW ? 40 : 70, new THREE.Color('#fff3dc'), .7); }
   T.sprays.forEach((st, i) => { if (t > st && !sprayed[i]) { sprayed[i] = true; spray(r); } });
   if (closed && !capped) { capped = true; burstAt(r.capBase - r.cap.scale.y * .4, PREVIEW ? 30 : 50, new THREE.Color('#fff3dc'), .5); }
