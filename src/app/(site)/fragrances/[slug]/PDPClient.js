@@ -21,6 +21,15 @@ const NOTE_IMAGES = {
   fresca: { top: "/images/notes/fresca-top.webp", heart: "/images/notes/fresca-heart.webp", base: "/images/notes/fresca-base.webp" },
 };
 
+// Phones only: a full-width portrait between the purchase panel and the longer story below it, so the two
+// sets of folds do not run into one another. Each is the gallery's photograph of the bottle in a hand.
+const STORE = "https://euiwydvmsejvaxodlaam.supabase.co/storage/v1/object/public/product-images";
+const INTERLUDE = {
+  locken: `${STORE}/chatgpt-image-sep-28-2026-07-45-55-am-1790662274028.png`,
+  vers: `${STORE}/chatgpt-image-sep-28-2026-07-48-58-am-1790661607245.png`,
+  fresca: `${STORE}/chatgpt-image-sep-28-2026-07-52-06-am-1790662588243.png`,
+};
+
 // When each fragrance is at its best: the season, the hour and the moment it was composed for.
 const WHEN_TO_WEAR = {
   locken: [
@@ -411,6 +420,20 @@ export default function PDPClient({ product }) {
 
         </AnimateIn>
       </div>
+
+      <figure className={styles.interlude}>
+        <Image
+          src={INTERLUDE[product.slug] || product.cardImage || product.images?.[0]}
+          alt={`${product.name} held in the hand`}
+          fill
+          sizes="100vw"
+          className={styles.interludeImg}
+        />
+        <figcaption className={styles.interludeCopy}>
+          {product.expression && <span className={styles.interludeEyebrow}>{product.expression}</span>}
+          <span className={styles.interludeLine}>{product.moodDescription || product.tagline}</span>
+        </figcaption>
+      </figure>
 
       <section className={styles.describe} aria-label={`More about ${product.name}`}>
         <p className={styles.describeEyebrow}>More about {product.name}</p>

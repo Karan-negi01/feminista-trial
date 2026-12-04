@@ -375,6 +375,11 @@ p + .foldNotes {
   padding: 56px 28px 72px;
 }
 
+/* Phones only: a portrait between the purchase panel and the fuller story below (see INTERLUDE). */
+.interlude {
+  display: none;
+}
+
 /* The fuller story below the purchase panel opens under its own small heading, so on a phone it reads as a
    second section rather than more rows of the panel above. */
 .describeEyebrow {
@@ -572,6 +577,45 @@ p + .foldNotes {
     padding-left: 0;
     max-height: none;
     overflow: visible;
+  }
+  .interlude {
+    display: block;
+    position: relative;
+    margin: 8px 0 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--bg-alt, #f3eeea);
+  }
+  .interludeImg {
+    object-fit: cover;
+  }
+  .interlude::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(9, 9, 9, 0.62), rgba(9, 9, 9, 0) 48%);
+  }
+  .interludeCopy {
+    position: absolute;
+    z-index: 1;
+    left: 20px;
+    right: 20px;
+    bottom: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #fbf8f6;
+  }
+  .interludeEyebrow {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .interludeLine {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.15;
   }
   /* same edges as the purchase panel above it */
   .describe {
