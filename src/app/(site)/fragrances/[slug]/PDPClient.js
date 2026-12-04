@@ -21,6 +21,29 @@ const NOTE_IMAGES = {
   fresca: { top: "/images/notes/fresca-top.webp", heart: "/images/notes/fresca-heart.webp", base: "/images/notes/fresca-base.webp" },
 };
 
+// When each fragrance is at its best: the season, the hour and the moment it was composed for.
+const WHEN_TO_WEAR = {
+  locken: [
+    ["Season", "Autumn and winter, when its warmth has room to unfold"],
+    ["Time", "Evening"],
+    ["Moment", "Dinners, celebrations, and any room she means to be remembered in"],
+  ],
+  vers: [
+    ["Season", "All year"],
+    ["Time", "Day into night"],
+    ["Moment", "Everyday rituals and close, quiet company; it stays near the skin"],
+  ],
+  fresca: [
+    ["Season", "Spring and summer"],
+    ["Time", "Daytime"],
+    ["Moment", "Brunches, travel and spontaneous plans; effortless from the first spray"],
+  ],
+  "discovery-set": [
+    ["How", "One fragrance a day, so each can develop fully on your skin"],
+    ["Ideal for", "Travel, gifting, and finding your signature before the full bottle"],
+  ],
+};
+
 const FAQS = [
   { q: "How long does delivery take?", a: "Every order is delivered within 7 days, anywhere in India, and shipping is complimentary." },
   {
@@ -58,16 +81,70 @@ export default function PDPClient({ product }) {
     ["Heart", product.notes?.heart],
     ["Base", product.notes?.base],
   ].filter(([, list]) => list?.length);
+  const SET = product.slug === "discovery-set";
   const details = [
-    { title: "The Fragrance", body: product.shortDescription && <p>{product.shortDescription}</p> },
+    {
+      title: "The Fragrance",
+      body: (
+        <>
+          {product.tagline && <p className={styles.foldLead}>{product.tagline}</p>}
+          {product.shortDescription && <p>{product.shortDescription}</p>}
+          <dl className={styles.foldNotes}>
+            {product.moodLabel && product.moodDescription && (
+              <div>
+                <dt>Mood</dt>
+                <dd>
+                  {product.moodLabel}. {product.moodDescription}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Type</dt>
+              <dd>{SET ? "Eau de Parfum, three 10 ml travel sprays" : `Eau de Parfum, ${size?.label || "100 ml"}`}</dd>
+            </div>
+            <div>
+              <dt>Matured</dt>
+              <dd>Nearly 180 days before bottling</dd>
+            </div>
+            {SET && (
+              <div>
+                <dt>Inside</dt>
+                <dd>Locken, Vers and Fresca</dd>
+              </div>
+            )}
+          </dl>
+        </>
+      ),
+    },
     {
       title: "Fragrance Notes",
       body: noteRows.length > 0 && (
+        <>
+          <dl className={styles.foldNotes}>
+            {noteRows.map(([label, list]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{list.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+          {!SET && (
+            <p className={styles.foldAside}>
+              The top notes greet you in the first minutes, the heart opens within the hour, and the base stays
+              close to the skin for the rest of the day.
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      title: "When to Wear",
+      body: WHEN_TO_WEAR[product.slug] && (
         <dl className={styles.foldNotes}>
-          {noteRows.map(([label, list]) => (
+          {WHEN_TO_WEAR[product.slug].map(([label, text]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{list.join(", ")}</dd>
+              <dd>{text}</dd>
             </div>
           ))}
         </dl>

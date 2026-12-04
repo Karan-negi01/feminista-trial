@@ -332,9 +332,28 @@
 
 .foldNotes > div {
   display: grid;
-  grid-template-columns: 70px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 12px;
   padding: 6px 0;
+}
+
+/* The tagline at the head of The Fragrance, and a quiet line under the notes. */
+.foldLead {
+  font-family: var(--font-display, inherit);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.foldAside {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+
+p + .foldNotes {
+  margin-top: 12px;
 }
 
 .foldNotes dt {
