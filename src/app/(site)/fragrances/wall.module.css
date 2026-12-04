@@ -567,7 +567,18 @@
   }
 
   .introTitle {
-    font-size: 34px;
+    margin-top: 10px;
+    font-size: 30px;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .lede {
+    margin-top: 8px;
+    font-size: 13px;
   }
 
   .hint {
@@ -577,7 +588,7 @@
   }
 
   .intro {
-    bottom: 48px;
+    bottom: 44px;
   }
 
   .hintDesktop,

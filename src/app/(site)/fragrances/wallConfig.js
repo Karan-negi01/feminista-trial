@@ -48,3 +48,41 @@ export const FUSION = [
   { p: 2, bottle: [0.6188, 0.6344, 0.2449], tall: 1.05 },
   null,
 ];
+
+// Phones get a tall version of the same photograph: the wall, untouched and still in one row, with more
+// stone above it and more water below (outpainted), so it fills a phone screen the way the wide wall fills a
+// desktop. The wall sits 700px down a 2464px-tall image, so its geometry is WALL's, moved and scaled to match.
+export const WALL_MOBILE = {
+  src: "/images/wall/wall-mobile.webp",
+  iw: 1376,
+  ih: 2464,
+  niche: [
+    [0.0727, 0.3214, 0.1584, 0.1602],
+    [0.3081, 0.3214, 0.157, 0.1602],
+    [0.5429, 0.3214, 0.157, 0.1602],
+    [0.7776, 0.3214, 0.1577, 0.1602],
+  ],
+  reach: [0.5833, 0.5833, 0.5833, 0.5833],
+  crop: [
+    [-0.073, 0.362, 0.45, 0.1403],
+    [0.1616, 0.362, 0.45, 0.1403],
+    [0.3964, 0.362, 0.45, 0.1403],
+    [0.6315, 0.362, 0.45, 0.1403],
+  ],
+  bottle: [
+    [0.1649, 0.4824, 0.0835],
+    [0.3923, 0.4815, 0.0782],
+    [0.6188, 0.4818, 0.0763],
+    null,
+  ],
+};
+
+// The geometry in use: the portrait wall on phones, the wide one everywhere else.
+export function wallFor(mobile) {
+  if (mobile && WALL_MOBILE.niche.length) return WALL_MOBILE;
+  return {
+    ...WALL,
+    crop: DETAIL.items.map((d) => d.crop),
+    bottle: FUSION.map((f) => f?.bottle),
+  };
+}

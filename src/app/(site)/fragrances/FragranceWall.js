@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/context/ToastContext";
 import { formatINR } from "@/lib/format";
-import { DETAIL, FUSION, NICHE_PRODUCTS, WALL } from "./wallConfig";
+import { DETAIL, FUSION, NICHE_PRODUCTS, wallFor } from "./wallConfig";
 import styles from "./wall.module.css";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -15,18 +15,30 @@ const DUR = 1500;
 const EASE = "cubic-bezier(.62,0,.22,1)";
 
 const isMobile = () => window.innerHeight > window.innerWidth * 1.05 || window.innerWidth <= 760;
+// The wall photograph and its geometry for this screen (see wallFor).
+const geo = () => wallFor(isMobile());
 
 // Where the wall sits on screen: cover, keeping every niche on a phone and trimming the water on wide screens.
 function fitWall() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const mobile = isMobile();
-  let s = Math.max(vw / WALL.iw, vh / WALL.ih);
+  const G = geo();
+  let s = Math.max(vw / G.iw, vh / G.ih);
   let fade = 0;
-  if (mobile && WALL.iw * s > vw * 1.1) s = (vw * 1.1) / WALL.iw;
-  const w = WALL.iw * s;
-  const h = WALL.ih * s;
+  // The wide wall on a phone (no portrait photograph): keep every niche in view.
+  if (mobile && G.iw > G.ih && G.iw * s > vw * 1.1) s = (vw * 1.1) / G.iw;
+  // The tall wall on a phone: its row of niches spans the screen, the stone rises above it and the copy
+  // sits over its water, as on the reference.
+  const portrait = mobile && G.ih > G.iw;
+  if (portrait) s = (vw * 1.1) / G.iw;
+  const w = G.iw * s;
+  const h = G.ih * s;
   const x = (vw - w) / 2;
+  if (portrait) {
+    const y = h < vh ? Math.max(0, vh - h - 34) : (vh - h) * 0.35;
+    return { x, y, w, h, fade: y > 0 ? 10 : 0, mobile };
+  }
   let y;
   if (h < vh) {
     // Shorter than the screen: sit a little above the middle and melt the top edge into the dark.
@@ -62,7 +74,7 @@ function fusionAim(i) {
   const W = fitWall();
   const P = fusionView();
   const f = FUSION[i];
-  const [cx, floor, h] = f.bottle;
+  const [cx, floor, h] = geo().bottle[i];
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const k = (P.b * (f.tall || 1) * vh) / (h * W.h);
@@ -80,7 +92,7 @@ const placeStyle = (r) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px
 function moves(i) {
   const W = fitWall();
   const D = fitDetail();
-  const c = DETAIL.items[i].crop;
+  const c = geo().crop[i];
   const k = D.w / (c[2] * W.w);
   const cx = W.x + c[0] * W.w;
   const cy = W.y + c[1] * W.h;
@@ -284,8 +296,9 @@ export default function FragranceWall({ products }) {
   // The selected niche's own light grows: a brighter copy of the same photograph, revealed through a soft
   // tall ellipse around the niche and its reflection; the rest of the wall settles a little.
   function aim(i) {
-    const r = WALL.niche[i];
-    const reach = WALL.reach[i];
+    const G = geo();
+    const r = G.niche[i];
+    const reach = G.reach[i];
     const cx = r[0] + r[2] / 2;
     const cy = (r[1] + reach) / 2;
     const s = wallPlateRef.current?.style;
@@ -324,7 +337,7 @@ export default function FragranceWall({ products }) {
   // touch apart from the wall's, so the swap happens early, while the niche is still small.
   const sharpen = (i) => {
     const el = sharpRef.current;
-    const c = DETAIL.items[i].crop;
+    const c = geo().crop[i];
     if (!el.src.endsWith(DETAIL.items[i].src)) el.src = DETAIL.items[i].src;
     Object.assign(el.style, { left: `${c[0] * 100}%`, top: `${c[1] * 100}%`, width: `${c[2] * 100}%`, height: `${c[3] * 100}%` });
   };
@@ -661,6 +674,7 @@ export default function FragranceWall({ products }) {
   }
 
   const W = layout?.W;
+  const G = wallFor(!!W?.mobile);
   const hint = lit >= 0 ? items[lit] : null;
   const sheet = sheetIndex >= 0 ? items[sheetIndex] : null;
 
@@ -694,21 +708,21 @@ export default function FragranceWall({ products }) {
           <img
             ref={wallImgRef}
             className={styles.wall}
-            src={WALL.src}
+            src={G.src}
             alt="Locken, Vers, Fresca and the Discovery Set, each lit in its own niche in a dark stone wall above still water"
             decoding="async"
             fetchPriority="high"
             draggable={false}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.glow} src={WALL.src} alt="" aria-hidden="true" decoding="async" draggable={false} />
+          <img className={styles.glow} src={G.src} alt="" aria-hidden="true" decoding="async" draggable={false} />
           <div className={styles.dim} aria-hidden="true" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img ref={sharpRef} className={styles.sharp} alt="" aria-hidden="true" decoding="async" draggable={false} />
           <div className={styles.zones} role="group" aria-label="Choose a fragrance">
             {items.map((n, i) => {
               if (!n.product) return null;
-              const r = WALL.niche[i];
+              const r = G.niche[i];
               const size = n.product.sizes?.[n.product.sizes.length - 1];
               return (
                 <button
