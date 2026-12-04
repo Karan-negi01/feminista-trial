@@ -60,7 +60,7 @@ const PERFUMES = [
 ];
 // photographs: display size (world units, longest side) and the 3D model used if a photo is missing
 // the studio-lit set the House supplied (assets/ing2); anything not in it still comes from assets/ing
-const NEW = new Set('almond amber benzoin bergamot blackberry cacao candied cardamom cedar cherry cinnamon coffee cream ginger iris jasmine lemon musk orangeblossom patchouli raspberry rose sandalwood strawberry tonka tuberose vanilla whiteflowers woodchips'.split(' '));
+const NEW = new Set('apple almond amber benzoin bergamot blackberry cacao candied cardamom cedar cherry cinnamon coffee cream ginger iris jasmine lemon musk orangeblossom patchouli raspberry rose sandalwood strawberry tonka tuberose vanilla whiteflowers woodchips'.split(' '));
 const PSIZE = { whiteflowers: .72, musk: .62, coffee: .5, almond: .48, bergamot: .55, lemon: .55, tuberose: .62, jasmine: .55, orangeblossom: .55, rose: .62, iris: .68,
   tonka: .5, cacao: .66, vanilla: .8, sandalwood: .66, amber: .5, woodchips: .58, patchouli: .64, cinnamon: .66, cedar: .66,
   cardamom: .46, ginger: .62, candied: .55, benzoin: .5, raspberry: .44, cherry: .5, blackberry: .44, strawberry: .5, apple: .62, cream: .62 };
