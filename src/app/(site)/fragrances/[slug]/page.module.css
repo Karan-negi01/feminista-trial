@@ -383,6 +383,17 @@ p + .foldNotes {
   padding: 56px 28px 72px;
 }
 
+/* The fuller story below the purchase panel opens under its own small heading, so on a phone it reads as a
+   second section rather than more rows of the panel above. */
+.describeEyebrow {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--wine);
+}
+
 .describeFold {
   border-bottom: 1px solid var(--line);
 }
@@ -570,8 +581,9 @@ p + .foldNotes {
     max-height: none;
     overflow: visible;
   }
+  /* same edges as the purchase panel above it */
   .describe {
-    padding: 8px 16px 48px;
+    padding: 56px 26px 48px 16px;
   }
   .describeHead {
     font-size: 13px;

@@ -413,7 +413,8 @@ export default function PDPClient({ product }) {
         </AnimateIn>
       </div>
 
-      <section className={styles.describe}>
+      <section className={styles.describe} aria-label={`More about ${product.name}`}>
+        <p className={styles.describeEyebrow}>More about {product.name}</p>
         {below.map((item, i) => (
           <details key={item.title} className={styles.describeFold} open={i === 0}>
             <summary className={styles.describeHead}>
