@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
 import AnimateIn from "@/components/ui/AnimateIn";
@@ -20,11 +19,6 @@ export default function OurStoryPage() {
 
   return (
     <main>
-      <nav className={styles.crumb} aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span>/</span>
-        <span>Our Story</span>
-      </nav>
 
       <section className={styles.intro}>
         <AnimateIn className={styles.introInner}>
