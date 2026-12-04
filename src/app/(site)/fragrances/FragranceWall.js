@@ -124,6 +124,7 @@ export default function FragranceWall({ products }) {
   const wallLayerRef = useRef(null);
   const wallPlateRef = useRef(null);
   const wallImgRef = useRef(null);
+  const sharpRef = useRef(null);
   const detailLayerRef = useRef(null);
   const detailPlateRef = useRef(null);
   const detailImgRef = useRef(null);
@@ -315,7 +316,18 @@ export default function FragranceWall({ products }) {
   }, []);
 
   const cancelAll = () =>
-    [wallPlateRef, detailPlateRef, detailLayerRef, shadeRef].forEach((r) => r.current?.getAnimations().forEach((a) => a.cancel()));
+    [wallPlateRef, detailPlateRef, detailLayerRef, shadeRef, sharpRef].forEach((r) => r.current?.getAnimations().forEach((a) => a.cancel()));
+
+  // The wall photograph holds a niche in only a few hundred pixels, so a zoom on it alone goes soft.
+  // For a fusion niche the close-up of that niche rides on the wall, at its own crop, and fades in as
+  // the camera comes in: the picture stays sharp all the way to the fusion. The close-up's bottle sits a
+  // touch apart from the wall's, so the swap happens early, while the niche is still small.
+  const sharpen = (i) => {
+    const el = sharpRef.current;
+    const c = DETAIL.items[i].crop;
+    if (!el.src.endsWith(DETAIL.items[i].src)) el.src = DETAIL.items[i].src;
+    Object.assign(el.style, { left: `${c[0] * 100}%`, top: `${c[1] * 100}%`, width: `${c[2] * 100}%`, height: `${c[3] * 100}%` });
+  };
 
   const enter = useCallback(
     async (i, instant = false) => {
@@ -341,8 +353,11 @@ export default function FragranceWall({ products }) {
         f.again = 0;
         fxAsk(FUSION[i].p);
         const T = fusionAim(i);
+        sharpen(i);
+        await Promise.race([preload(i), wait(400)]);
         if (instant || reduce) {
           wallPlateRef.current.style.transform = T;
+          sharpRef.current.style.opacity = 1;
           f.landed = true;
           fxPlay();
         } else {
@@ -363,7 +378,13 @@ export default function FragranceWall({ products }) {
             easing: "ease-out",
             fill: "forwards",
           });
+          sharpRef.current.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1 }], {
+            duration: 1250,
+            easing: "ease-in-out",
+            fill: "forwards",
+          });
           await a.finished;
+          sharpRef.current.style.opacity = 1;
         }
         shadeRef.current.style.opacity = 1;
         requestAnimationFrame(() => setSheetShown(true));
@@ -432,9 +453,15 @@ export default function FragranceWall({ products }) {
           fill: "forwards",
         });
         shadeRef.current.animate([{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }], { duration: 1100, fill: "forwards" });
+        sharpRef.current.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], {
+          duration: 1100,
+          easing: "ease-in-out",
+          fill: "forwards",
+        });
         await a.finished;
       }
       cancelAll();
+      sharpRef.current.style.opacity = 0;
       wallPlateRef.current.style.transform = "";
       shadeRef.current.style.opacity = 0;
       st.current = -1;
@@ -503,6 +530,7 @@ export default function FragranceWall({ products }) {
         setFxReady(false);
         wallPlateRef.current.getAnimations().forEach((a) => a.cancel());
         wallPlateRef.current.style.transform = fusionAim(i);
+        sharpen(i);
         st.lit = st.current = i;
         aim(i);
         setLit(i);
@@ -675,6 +703,8 @@ export default function FragranceWall({ products }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.glow} src={WALL.src} alt="" aria-hidden="true" decoding="async" draggable={false} />
           <div className={styles.dim} aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={sharpRef} className={styles.sharp} alt="" aria-hidden="true" decoding="async" draggable={false} />
           <div className={styles.zones} role="group" aria-label="Choose a fragrance">
             {items.map((n, i) => {
               if (!n.product) return null;

@@ -118,6 +118,17 @@
   mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), #000 0, #000 45%, transparent 100%);
 }
 
+/* A fusion niche's own close-up, laid over the wall at its crop while the camera comes in (see sharpen()).
+   Its edges melt into the wall, so only the sharpness changes. */
+.sharp {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 0, #000 72%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 0, #000 72%, transparent 100%);
+}
+
 /* The rest of the wall settles a little while one niche is lit. */
 .dim {
   position: absolute;
