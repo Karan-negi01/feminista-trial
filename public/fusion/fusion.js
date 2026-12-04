@@ -387,9 +387,11 @@ function goldSprayer(g, actuator, nozzle) {
   face.position.set(-Math.cos(ORIFICE) * R, .54, -Math.sin(ORIFICE) * R);   // +z faces the viewer
   face.lookAt(face.position.x * 2, face.position.y, face.position.z * 2);   // straight out from the side
   nozzle.position.copy(face.position).multiplyScalar(1.04); nozzle.visible = false;
-  actuator.add(body, face, nozzle); actuator.position.y = .475;
-  g.add(collar, band, well, actuator);
-  return { g, actuator, nozzle, rest: .475, dir: new THREE.Vector3(-.86, .1, .5) };   // the jet reads best leaving to the left, a little towards the viewer
+  // The bottle photograph already carries the real gold collar below its cap line, so on the wall only the
+  // actuator is drawn, seated straight on that collar.
+  actuator.add(body, face, nozzle); actuator.position.y = NICHE ? .02 : .475;
+  if (NICHE) g.add(actuator); else g.add(collar, band, well, actuator);
+  return { g, actuator, nozzle, rest: NICHE ? .02 : .475, dir: new THREE.Vector3(-.86, .1, .5) };   // the jet reads best leaving to the left, a little towards the viewer
 }
 
 const UNTONE = `uniform float uExp;
@@ -398,7 +400,7 @@ const UNTONE = `uniform float uExp;
     vec3 y = clamp(Bi * c, 0., .98); vec3 a = 1. - .983729 * y, b = .0245786 - .4329510 * y, k = -.000090537 - .238081 * y;
     vec3 v = (-b + sqrt(max(b * b - 4. * a * k, 0.))) / (2. * a); return max(Ai * v, 0.) / uExp; }`;
 // Feminista site: the bottles are cut from the site's own wall close-ups, so the niche opens on the same bottle.
-const WALL = [{ img: 'assets/bottle-vers-wall.webp', cap: .7229, pad: .0607, bw: .7882 }, { img: 'assets/bottle-locken-wall.webp', cap: .684, pad: .0591, bw: .831 }, { img: 'assets/bottle-fresca-wall.webp', cap: .697, pad: .0598, bw: .8075 }];
+const WALL = [{ img: 'assets/bottle-vers-wall.webp', cap: .7229, pad: .0607, bw: .7882 }, { img: 'assets/bottle-locken-wall.webp?v=2', cap: .7656, pad: .06, bw: .8806 }, { img: 'assets/bottle-fresca-wall.webp', cap: .697, pad: .0598, bw: .8075 }];
 function wallMat(m) { m.uniforms.uExp = { value: renderer.toneMappingExposure / .6 };
   m.fragmentShader = `uniform sampler2D map; uniform float uFlash, uOpacity; uniform vec3 uColor; varying vec2 vUv; ${UNTONE}
     void main(){ vec4 t = texture2D(map, vUv); if (t.a < .02) discard; gl_FragColor = vec4(untone(t.rgb) * (1. + uFlash * .3) + uColor * uFlash * .12 * t.a, t.a * uOpacity); }`; }

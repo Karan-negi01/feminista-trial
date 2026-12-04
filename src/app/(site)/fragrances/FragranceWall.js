@@ -184,7 +184,7 @@ export default function FragranceWall({ products }) {
     f.up = false;
     f.set = -1;
     f.live = true;
-    if (fxRef.current) fxRef.current.src = `/fusion/fusion.html?embed&niche&v=85&p=${p}${extra}`;
+    if (fxRef.current) fxRef.current.src = `/fusion/fusion.html?embed&niche&v=87&p=${p}${extra}`;
   };
   const fxBoot = (p) => {
     if (!fx.current.live) fxLoad(p, fx.current.lite ? "&r=1" : "");
