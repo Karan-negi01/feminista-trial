@@ -87,7 +87,6 @@ export default function PDPClient({ product }) {
       title: "The Fragrance",
       body: (
         <>
-          {product.tagline && <p className={styles.foldLead}>{product.tagline}</p>}
           {product.shortDescription && <p>{product.shortDescription}</p>}
           <dl className={styles.foldNotes}>
             {product.moodLabel && product.moodDescription && (
