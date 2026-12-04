@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import AnimateIn from "@/components/ui/AnimateIn";
 import styles from "./Footer.module.css";
+import { NOIR } from "@/lib/theme";
 
 const COLUMNS = [
   {
@@ -93,7 +94,7 @@ export default function Footer() {
 
       <div className={styles.lower}>
         <AnimateIn className={styles.brandCol} delay={0.05}>
-          <Image src="/feminista-logo-black.png" alt="Feminista" width={110} height={59} className={styles.logo} />
+          <Image src={NOIR ? "/feminista-logo.png" : "/feminista-logo-black.png"} alt="Feminista" width={110} height={59} className={styles.logo} />
           <p>Created for her. Never adapted to her.</p>
         </AnimateIn>
 

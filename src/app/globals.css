@@ -316,3 +316,67 @@ html {
     background-position: 400px 0;
   }
 }
+
+/* ---------- Noir: the shop on black (see lib/theme.js) ----------
+   Ink and paper change places: the noir scale becomes the light text, the ivory and sand tints become dark
+   surfaces, and wine lifts to a rose that reads on black. Black stays black and cream stays cream, since they
+   are always used as a pair (the footer, dark buttons, light text on film). */
+.noir {
+  --noir: #efe9e1;
+  --noir-80: rgba(239, 233, 225, 0.78);
+  --noir-60: rgba(239, 233, 225, 0.56);
+  --noir-40: rgba(239, 233, 225, 0.36);
+  --noir-20: rgba(239, 233, 225, 0.16);
+  --ivory: #161316;
+  --ivory-60: #121013;
+  --ivory-40: #0e0c0f;
+  --sand-20: #171315;
+  --sand-40: #1d1719;
+  --sand-60: #2a2023;
+  --wine: #d6a6b4;
+  --wine-80: #c48e9e;
+  --wine-60: #9c6f7d;
+  --wine-40: rgba(214, 166, 180, 0.4);
+  --wine-20: rgba(214, 166, 180, 0.18);
+  --bg: #0b0a0c;
+  --surface: #131114;
+  --line: rgba(239, 233, 225, 0.14);
+  --line-soft: rgba(239, 233, 225, 0.08);
+  --black: #090909;
+  --cream: #f6f1ee;
+  /* the semantic roles resolve where they are declared, so they are declared again here */
+  --bg-alt: var(--ivory);
+  --bg-deep: var(--sand-40);
+  --ink: var(--noir);
+  --ink-soft: var(--noir-80);
+  --ink-faint: var(--noir-60);
+  --danger: var(--wine);
+  --success: var(--wine-80);
+  --gold-light: var(--wine-80);
+  --gold-pale: var(--wine-20);
+  --gold-deep: var(--wine);
+  color: var(--ink);
+}
+
+body:has(.noir) {
+  background: #0b0a0c;
+  color: #efe9e1;
+}
+
+/* On black the solid button turns ivory with dark type; wine stays for the secondary call. */
+.noir .btn-primary {
+  background: #efe9e1;
+  color: #0b0a0c;
+  border-color: #efe9e1;
+}
+
+.noir .btn-primary:hover {
+  background: #d6a6b4;
+  border-color: #d6a6b4;
+  color: #0b0a0c;
+}
+
+.noir .btn-gold {
+  background: #6d1f3a;
+  border-color: #6d1f3a;
+}

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import styles from "./Header.module.css";
 import { useCart } from "@/context/CartContext";
+import { NOIR } from "@/lib/theme";
 import { useWishlist } from "@/context/WishlistContext";
 import ScentBottle from "@/components/ui/ScentBottle";
 import { formatINR } from "@/lib/format";
@@ -238,7 +239,7 @@ export default function Header() {
 
           <Link href="/" className={styles.logo} aria-label="Feminista home">
             <Image
-              src={transparent ? "/feminista-logo.png" : "/feminista-logo-black.png"}
+              src={transparent || NOIR ? "/feminista-logo.png" : "/feminista-logo-black.png"}
               alt="Feminista"
               width={100}
               height={54}
@@ -278,7 +279,7 @@ export default function Header() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className={styles.drawerHead}>
-                <Image src="/feminista-logo-black.png" alt="Feminista" width={84} height={45} className={styles.logoImg} />
+                <Image src={NOIR ? "/feminista-logo.png" : "/feminista-logo-black.png"} alt="Feminista" width={84} height={45} className={styles.logoImg} />
                 <button className={styles.closeBtn} aria-label="Close menu" onClick={() => setMobileOpen(false)}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
                     <line x1="4" y1="4" x2="20" y2="20" />
