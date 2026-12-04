@@ -3,7 +3,6 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import AnimateIn from "@/components/ui/AnimateIn";
 import HomeBanner from "@/components/home/HomeBanner";
-import PhilosophyPillars from "./PhilosophyPillars";
 
 export const metadata = {
   title: "Our Story — Feminista",
@@ -16,24 +15,6 @@ export const metadata = {
     type: "website",
   },
 };
-
-const PILLARS = [
-  {
-    title: "Femininity",
-    image: "/images/story-cat-legs.webp",
-    body: "Femininity has no single definition. It can be soft and commanding, graceful and fearless, intimate and entirely individual.",
-  },
-  {
-    title: "Presence",
-    image: "/images/products/locken-stairs-woman.webp",
-    body: "Each composition is thoughtfully balanced to complement her presence — not define it. Fragrance should not introduce her. It should leave her remembered.",
-  },
-  {
-    title: "Craftsmanship",
-    image: "/images/story/fresca-lab-dropper.png",
-    body: "Crafted with carefully selected ingredients and matured with patience, every fragrance unfolds slowly, revealing depth and character.",
-  },
-];
 
 export default function OurStoryPage() {
 
@@ -124,7 +105,6 @@ export default function OurStoryPage() {
 
       <HomeBanner fullScreen />
 
-      <PhilosophyPillars pillars={PILLARS} />
     </main>
   );
 }
