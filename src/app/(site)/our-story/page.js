@@ -40,16 +40,25 @@ const PILLARS = [
   {
     num: "I",
     title: "Femininity",
+    image: "/images/story-cat-legs.webp",
+    alt: "Legs in black heels beside a black cat on a deep wine ground",
+    pos: "64% 50%",
     body: "Femininity has no single definition. It can be soft and commanding, graceful and fearless, intimate and entirely individual.",
   },
   {
     num: "II",
     title: "Presence",
+    image: "/images/products/locken-stairs-woman.webp",
+    alt: "A woman in black on a staircase, holding Locken behind her back",
+    pos: "50% 30%",
     body: "Each composition is thoughtfully balanced to complement her presence — not define it. Fragrance should not introduce her. It should leave her remembered.",
   },
   {
     num: "III",
     title: "Craftsmanship",
+    image: "/images/products/locken-ingredients.jpg",
+    alt: "Locken among the raw ingredients of its composition",
+    pos: "50% 50%",
     body: "Crafted with carefully selected ingredients and matured with patience, every fragrance unfolds slowly, revealing depth and character.",
   },
 ];
@@ -90,29 +99,6 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      <section className={styles.band}>
-        <Image
-          src="/images/art-of-180-locken-loom.webp"
-          alt="Locken on folded linen beside a hand spindle"
-          fill
-          className={styles.bandImg}
-          sizes="100vw"
-        />
-        <div className={styles.wrap}>
-          <AnimateIn className={styles.bandCopy}>
-            <p className={`${styles.eyebrow} ${styles.bandEyebrow}`}>180 days in the making.</p>
-            <h2 className={`${styles.h1} ${styles.bandTitle}`}>
-              Made to be
-              <br />
-              <em>remembered</em>
-            </h2>
-            <Link href="/the-art-of-180" className={styles.link}>
-              Explore the Art of 180 <i aria-hidden="true">→</i>
-            </Link>
-          </AnimateIn>
-        </div>
-      </section>
-
       <section className={styles.sec}>
         <div className={styles.wrap}>
           <AnimateIn className={styles.center}>
@@ -121,10 +107,24 @@ export default function OurStoryPage() {
           </AnimateIn>
           <div className={styles.pillars}>
             {PILLARS.map((p, i) => (
-              <AnimateIn key={p.num} delay={i * 0.1} className={styles.pillar}>
-                <b className={styles.pillarNum}>{p.num}</b>
-                <h3 className={styles.h3}>{p.title}</h3>
-                <p>{p.body}</p>
+              <AnimateIn key={p.num} delay={i * 0.12} className={styles.pillar}>
+                <div className={styles.pillarFrame}>
+                  <div className={styles.pillarMedia}>
+                    <Image
+                      src={p.image}
+                      alt={p.alt}
+                      fill
+                      className={styles.pillarImg}
+                      style={{ objectPosition: p.pos }}
+                      sizes="(max-width: 900px) 90vw, 30vw"
+                    />
+                  </div>
+                </div>
+                <div className={styles.pillarText}>
+                  <span className={styles.pillarNum}>{p.num}</span>
+                  <h3 className={styles.h3}>{p.title}</h3>
+                  <p>{p.body}</p>
+                </div>
               </AnimateIn>
             ))}
           </div>

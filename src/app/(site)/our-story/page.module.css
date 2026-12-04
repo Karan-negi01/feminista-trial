@@ -1,5 +1,5 @@
 /* Our Story, after the Luxe reference: two-column intro, a trio of figures,
-   the 180 band, three pillars and a sand closing. */
+   three pillars and a sand closing. */
 .page {
   --edge: clamp(20px, 5vw, 88px);
   --max: 1360px;
@@ -122,96 +122,88 @@
   color: var(--noir-80);
 }
 
-/* The 180 band */
-
-.band {
-  position: relative;
-  min-height: 78vh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-
-.bandImg {
-  object-fit: cover;
-  object-position: 70% center;
-  filter: saturate(0.93) contrast(1.03);
-}
-
-.band .wrap {
-  position: relative;
-  z-index: 1;
-}
-
-.bandEyebrow {
-  color: #5a3a22;
-}
-
-.bandTitle {
-  margin: 18px 0 30px;
-}
-
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid currentColor;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--noir);
-}
-
-.link i {
-  font-style: normal;
-  transition: transform 0.5s var(--ease);
-}
-
-.link:hover i {
-  transform: translateX(4px);
-}
-
 /* Pillars */
 
 .pillarsTitle {
   margin-top: 14px;
 }
 
+/* Three arched portraits, the middle one set lower, each with a hairline arch traced just beside it. */
 .pillars {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: clamp(50px, 6vw, 80px);
-  border-top: 1px solid rgba(9, 9, 9, 0.14);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 72px);
+  margin-top: clamp(56px, 7vw, 96px);
+  align-items: start;
 }
 
-.pillar {
-  padding: 40px clamp(20px, 3vw, 44px) 0;
-  border-left: 1px solid rgba(9, 9, 9, 0.14);
+.pillar:nth-child(2) {
+  margin-top: clamp(40px, 6vw, 96px);
 }
 
-.pillar:first-child {
-  border-left: 0;
-  padding-left: 0;
+.pillarFrame {
+  position: relative;
+  padding: 0 0 0 14px;
+}
+
+.pillarFrame::before {
+  content: "";
+  position: absolute;
+  inset: -14px 14px 14px 0;
+  border: 1px solid var(--sand);
+  border-radius: 999px 999px 0 0;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.pillarMedia {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+  background: var(--sand-20);
+}
+
+.pillarImg {
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 1.6s var(--ease);
+}
+
+.pillar:hover .pillarImg {
+  transform: scale(1.07);
+}
+
+.pillarText {
+  padding: 34px 0 0 14px;
 }
 
 .pillarNum {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 400;
-  font-size: 30px;
+  font-size: 22px;
   line-height: 1;
   color: var(--sand);
 }
 
+.pillarNum::after {
+  content: "";
+  width: 44px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
 .pillar .h3 {
-  margin: 18px 0 12px;
+  margin: 16px 0 12px;
 }
 
 .pillar p {
-  font-size: 15.5px;
+  max-width: 34ch;
+  font-size: 15px;
   line-height: 1.75;
   color: var(--noir-80);
 }
@@ -271,23 +263,15 @@
     gap: 40px;
   }
 
-  .pillar {
-    border-left: 0;
-    padding-left: 0;
-    padding-right: 0;
+  .pillars {
+    grid-template-columns: 1fr;
+    gap: 64px;
   }
 
-  /* Phones: copy sits at the foot of the band over a soft sand wash. */
-  .band {
-    min-height: 60vh;
-    align-items: flex-end;
-    padding-bottom: 40px;
+  .pillar:nth-child(2) {
+    margin-top: 0;
   }
 
-  .band::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(249, 241, 234, 0.92), rgba(249, 241, 234, 0) 60%);
+  .pillarMedia {
+    aspect-ratio: 5 / 6;
   }
-}
