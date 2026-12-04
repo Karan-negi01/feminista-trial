@@ -400,7 +400,7 @@ const UNTONE = `uniform float uExp;
     vec3 y = clamp(Bi * c, 0., .98); vec3 a = 1. - .983729 * y, b = .0245786 - .4329510 * y, k = -.000090537 - .238081 * y;
     vec3 v = (-b + sqrt(max(b * b - 4. * a * k, 0.))) / (2. * a); return max(Ai * v, 0.) / uExp; }`;
 // Feminista site: the bottles are cut from the site's own wall close-ups, so the niche opens on the same bottle.
-const WALL = [{ img: 'assets/bottle-vers-wall.webp', cap: .7229, pad: .0607, bw: .7882 }, { img: 'assets/bottle-locken-wall.webp?v=2', cap: .7656, pad: .06, bw: .8806 }, { img: 'assets/bottle-fresca-wall.webp', cap: .697, pad: .0598, bw: .8075 }];
+const WALL = [{ img: 'assets/bottle-vers-wall.webp?v=3', cap: .7165, pad: .06, bw: .8065 }, { img: 'assets/bottle-locken-wall.webp?v=3', cap: .7563, pad: .06, bw: .8381 }, { img: 'assets/bottle-fresca-wall.webp?v=3', cap: .6838, pad: .06, bw: .8487 }];   // the product-page bottles, cut from their studio photographs
 function wallMat(m) { m.uniforms.uExp = { value: renderer.toneMappingExposure / .6 };
   m.fragmentShader = `uniform sampler2D map; uniform float uFlash, uOpacity; uniform vec3 uColor; varying vec2 vUv; ${UNTONE}
     void main(){ vec4 t = texture2D(map, vUv); if (t.a < .02) discard; gl_FragColor = vec4(untone(t.rgb) * (1. + uFlash * .3) + uColor * uFlash * .12 * t.a, t.a * uOpacity); }`; }
