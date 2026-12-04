@@ -439,14 +439,13 @@ function photoRec(key) {
   const rec = PHOTO[key] = { aspect: 1, ok: false, fail: false, waiters: [] };
   const settle = () => { rec.waiters.forEach((f) => f()); rec.waiters = []; };
   let done; loads.push(rec.come = new Promise((r) => { done = r; })); wanted.push(rec.come);
-  rec.tex = loader.load(`assets/${NEW.has(key) || key.includes('-') ? 'ing2' : 'ing'}/${key}.webp`, (tx) => { rec.aspect = tx.image.width / tx.image.height; rec.ok = true; settle(); done(); },
+  rec.tex = loader.load(`assets/${NEW.has(key) || key.includes('-') ? 'ing2' : 'ing'}/${key}.webp?v=3`, (tx) => { rec.aspect = tx.image.width / tx.image.height; rec.ok = true; settle(); done(); },
     undefined, () => { rec.fail = true; settle(); done(); });
   rec.tex.colorSpace = THREE.SRGBColorSpace; rec.tex.anisotropy = 8;
   return rec;
 }
 // what a note is made of: loose pieces rather than a heap, so nothing that floats has a flat bottom
-const PIECES = { coffee: ['coffee-1', 'coffee-2', 'coffee-4', 'coffee-3'], almond: ['almond-1', 'almond-2'], raspberry: ['raspberry-1', 'raspberry-2'], blackberry: ['blackberry-1'], cardamom: ['cardamom-3', 'cardamom-1', 'cardamom-2'],
-  candied: ['candied-1', 'candied-2'], cacao: ['cacao-2', 'cacao-1'], tonka: ['tonka-1'], benzoin: ['benzoin-1', 'benzoin-2'], musk: ['musk-1'], patchouli: ['patchouli-1', 'patchouli-2'] };
+const PIECES = {};   // every note is now one photograph of its own (the House's 2026 ingredient set)
 const LAY = { 1: [[0, 0, 0, 1]], 2: [[-.2, .1, .12, .74], [.3, -.2, -.16, .56]], 3: [[-.2, .2, .1, .7], [.3, .02, -.14, .58], [-.04, -.3, .2, .6]], 4: [[-.26, .2, .12, .5], [.24, .26, -.16, .42], [.22, -.2, .2, .5], [-.22, -.26, -.1, .4]] };
 const pieceMat = (tex) => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { map: { value: tex }, uDim: { value: 1 }, uBlur: { value: 0 }, uTone: { value: STAGE ? 0 : 1 }, uWarm: { value: NICHE ? 1 : .4 }, uExp: { value: renderer.toneMappingExposure / .6 } },
   vertexShader: `varying vec2 vUv, vOff; void main(){ vUv = uv; vec4 p = modelViewMatrix * vec4(position, 1.), c = modelViewMatrix * vec4(0., 0., 0., 1.);
