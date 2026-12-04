@@ -135,66 +135,6 @@
   line-height: 1.05;
 }
 
-/* Closing: the three fragrances */
-
-.closing {
-  padding: clamp(96px, 10vw, 150px) clamp(24px, 6vw, 96px);
-}
-
-.closingHead {
-  margin-bottom: 56px;
-  text-align: center;
-}
-
-.closingTitle {
-  font-size: clamp(32px, 3.2vw, 48px);
-  color: var(--noir);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.cardMedia {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-
-.cardImg {
-  object-fit: cover;
-  transition: transform 1.2s var(--ease);
-}
-
-.card:hover .cardImg {
-  transform: scale(1.04);
-}
-
-.cardExpr {
-  font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--wine);
-  margin-bottom: 6px;
-}
-
-.cardName {
-  font-family: var(--font-serif);
-  font-size: 30px;
-  color: var(--noir);
-}
-
 @media (max-width: 900px) {
   .intro {
     padding-bottom: 40px;
@@ -237,24 +177,11 @@
     padding: 0 24px 48px;
   }
 
-  /* Phones: the three fragrances stack, each card pinning to the top while the next slides over it. */
-  .cards {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
+  
 
-  .cards > * {
-    position: sticky;
-    top: 0;
-    padding: 24px 0 32px;
-    background: var(--bg);
-  }
+  
 
-  .cards > *:nth-child(2) {
-    z-index: 2;
-  }
+  
 
-  .cards > *:nth-child(3) {
-    z-index: 3;
-  }
+  
 }

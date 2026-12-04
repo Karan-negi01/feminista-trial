@@ -57,28 +57,9 @@ const PILLARS = [
 export default function OurStoryPage() {
   return (
     <main className={styles.page}>
-      <section className={styles.hero}>
-        <Image
-          src="/images/products/locken-stairs-woman.webp"
-          alt="A woman in black on a staircase, holding a Feminista bottle behind her back"
-          fill
-          preload
-          className={styles.heroImg}
-          sizes="100vw"
-        />
-        <div className={styles.wrap}>
-          <AnimateIn className={styles.heroCopy}>
-            <p className={styles.eyebrow}>Our story</p>
-            <h1 className={styles.display}>
-              The House of <em>Feminista</em>
-            </h1>
-          </AnimateIn>
-        </div>
-      </section>
-
       <section className={styles.sec}>
         <div className={`${styles.wrap} ${styles.two}`}>
-          <AnimateIn as="h2" className={styles.h2}>
+          <AnimateIn as="h1" className={styles.h2}>
             Femininity has never belonged to a <em>single definition.</em>
           </AnimateIn>
           <AnimateIn delay={0.1}>

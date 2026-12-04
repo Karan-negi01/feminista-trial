@@ -1,4 +1,4 @@
-/* Our Story, after the Luxe reference: full-bleed hero, two-column intro, a trio of figures,
+/* Our Story, after the Luxe reference: two-column intro, a trio of figures,
    the 180 band, three pillars and a sand closing. */
 .page {
   --edge: clamp(20px, 5vw, 88px);
@@ -32,19 +32,12 @@
   color: var(--wine);
 }
 
-.display,
 .h1,
 .h2,
 .h3 {
   font-family: var(--font-serif);
   font-weight: 400;
   color: var(--noir);
-}
-
-.display {
-  font-size: clamp(40px, 5.2vw, 88px);
-  line-height: 1.04;
-  letter-spacing: -0.016em;
 }
 
 .h1 {
@@ -64,7 +57,6 @@
   line-height: 1.2;
 }
 
-.display em,
 .h1 em,
 .h2 em,
 .h3 em {
@@ -91,47 +83,9 @@
   padding-top: 0;
 }
 
-/* Hero */
-
-.hero {
-  position: relative;
-  height: min(86vh, 860px);
-  min-height: 480px;
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  background: var(--noir);
-  color: var(--ivory);
-}
-
-.heroImg {
-  object-fit: cover;
-  object-position: 50% 30%;
-  filter: saturate(0.93) contrast(1.03);
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(9, 9, 9, 0.45), rgba(9, 9, 9, 0) 30%, rgba(9, 9, 9, 0.65));
-}
-
-.hero .wrap {
-  position: relative;
-  z-index: 1;
-  padding-bottom: clamp(40px, 6vw, 80px);
-}
-
-.hero .eyebrow,
-.hero .display em {
-  color: var(--sand);
-}
-
-.hero .display {
-  margin-top: 16px;
-  max-width: 14ch;
-  color: var(--ivory);
+/* The page opens on its intro, a little closer to the header than the sections that follow. */
+.page > .sec:first-child {
+  padding-top: clamp(64px, 8vw, 128px);
 }
 
 /* Two-column intro */

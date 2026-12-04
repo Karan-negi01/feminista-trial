@@ -1,8 +1,6 @@
-import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
 import AnimateIn from "@/components/ui/AnimateIn";
-import { getProducts } from "@/lib/dataStore";
 
 export const metadata = {
   title: "The Art of 180 — Feminista",
@@ -51,9 +49,7 @@ const PHASES = [
   },
 ];
 
-export default async function ArtOf180Page() {
-  const products = (await getProducts()).filter((p) => p.family !== "set").slice(0, 3);
-
+export default function ArtOf180Page() {
   return (
     <main>
       <section className={styles.intro}>
@@ -99,33 +95,6 @@ export default async function ArtOf180Page() {
         </AnimateIn>
       </section>
 
-      {products.length > 0 && (
-        <section className={styles.closing}>
-          <AnimateIn className={styles.closingHead}>
-            <span className={styles.label}>The collection</span>
-            <h2 className={styles.closingTitle}>Three expressions, shaped by patience</h2>
-          </AnimateIn>
-          <div className={styles.cards}>
-            {products.map((p, i) => (
-              <AnimateIn key={p.id} delay={i * 0.08}>
-                <Link href={`/fragrances/${p.slug}`} className={styles.card}>
-                  <div className={styles.cardMedia}>
-                    <Image
-                      src={p.cardImage || p.images?.[0]}
-                      alt={p.name}
-                      fill
-                      className={styles.cardImg}
-                      sizes="(max-width: 900px) 100vw, 30vw"
-                    />
-                  </div>
-                  <span className={styles.cardExpr}>{p.expression}</span>
-                  <span className={styles.cardName}>{p.name}</span>
-                </Link>
-              </AnimateIn>
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }
