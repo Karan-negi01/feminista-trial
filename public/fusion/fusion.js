@@ -911,6 +911,7 @@ function frame(t, dt) {
   let f = bu.uFill.value + (fill - bu.uFill.value) * Math.min(1, dt * 3);
   if (t > T.fuse) f = 1;
   if (t < 0) f = 0;
+  if (NICHE) f = 0;   // on the wall the notes just vanish into the bottle: no liquid rising inside it
   setU(r, 'uFill', f);
   const flash = t > T.fuse ? Math.exp(-(t - T.fuse) * 2.6) : 0;
   const glow = .25 + f * .5 + smooth(T.fuse, T.reveal + .5, t) * .2;
@@ -924,7 +925,7 @@ function frame(t, dt) {
   bloom.strength = LIGHT ? .06 : .42 + flash * 1.3 + f * .12;
 
   // shockwave
-  if (t > T.fuse && t < T.fuse + 2) {
+  if (!NICHE && t > T.fuse && t < T.fuse + 2) {   // on the wall, no ring around the bottle
     const u = (t - T.fuse) / 2;
     ring.scale.setScalar(.3 + easeOut(u) * 2.3); ring.position.set(0, FLOOR_Y + BOTTLE_H * .35, 0);
     ring.material.opacity = Math.pow(1 - u, 3) * .55; ring.material.color.set(current.liquid);

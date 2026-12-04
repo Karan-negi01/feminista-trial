@@ -150,8 +150,6 @@ export default function Header() {
   // Pages that open on a full-screen video hero: the header floats over it, transparent until scrolled.
   const isHome = pathname === "/" || pathname === "/fragrances";
   const transparent = isHome && !scrolled;
-  // Product pages run dark, so their header does too.
-  const dark = pathname.startsWith("/fragrances/");
 
   useEffect(() => {
     fetch("/api/products")
@@ -208,13 +206,13 @@ export default function Header() {
         ref={chromeRef}
         className={`${styles.chrome} ${isHome ? styles.chromeFixed : ""} ${isHome && hidden ? styles.chromeHidden : ""}`}
       >
-        <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ""} ${transparent ? styles.headerTransparent : ""} ${dark ? styles.headerDark : ""}`}>
+        <header className={`${styles.header} ${scrolled ? styles.headerScrolled : ""} ${transparent ? styles.headerTransparent : ""}`}>
         <div className={styles.topRow}>
           <SearchBar products={products} />
 
           <Link href="/" className={styles.logo} aria-label="Feminista home">
             <Image
-              src={transparent || dark ? "/feminista-logo.png" : "/feminista-logo-black.png"}
+              src={transparent ? "/feminista-logo.png" : "/feminista-logo-black.png"}
               alt="Feminista"
               width={100}
               height={54}

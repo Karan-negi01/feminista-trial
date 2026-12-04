@@ -1,35 +1,3 @@
-/* Product pages run dark, like the fragrance wall they open from: the page's colour tokens are redefined
-   here, so every rule below (and the cards and controls inside) follows. */
-.dark {
-  --bg: #0b0a0c;
-  --bg-alt: #151215;
-  --surface: #151215;
-  --ink: #efe9e1;
-  --ink-soft: rgba(239, 233, 225, 0.74);
-  --ink-faint: rgba(239, 233, 225, 0.52);
-  --line: rgba(239, 233, 225, 0.16);
-  --line-soft: rgba(239, 233, 225, 0.09);
-  --gold-deep: #d6a6b4;
-  --gold-pale: rgba(214, 166, 180, 0.18);
-  --success: #d6a6b4;
-  --black: #efe9e1;
-  --cream: #0b0a0c;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-/* Add to Cart: an ivory block with dark type on the dark page. Buy Now keeps its wine. */
-.dark :global(.btn-primary):hover {
-  background: #d6a6b4;
-  border-color: #d6a6b4;
-  color: #0b0a0c;
-}
-
-.dark :global(.btn-gold) {
-  color: #efe9e1;
-}
-
 .wallBack {
   padding: 14px 16px 0;
 }
@@ -356,11 +324,6 @@
   font-size: 14px;
   line-height: 1.75;
   color: var(--ink-soft);
-}
-
-.foldSmall {
-  font-size: 12.5px;
-  line-height: 1.7;
 }
 
 .foldNotes {

@@ -73,8 +73,17 @@ export default function PDPClient({ product }) {
         </dl>
       ),
     },
-    { title: "How to Wear", body: product.howToWear && <p>{product.howToWear}</p> },
-    { title: "Ingredients", body: product.ingredients && <p className={styles.foldSmall}>{product.ingredients}</p> },
+    // How to apply and the ingredients are told in full below the fold, so this panel keeps to what
+    // matters at the moment of buying.
+    {
+      title: "Care & Storage",
+      body: (
+        <p>
+          Keep the bottle upright, capped, and away from sunlight, heat and humidity; a drawer or a cool shelf
+          is better than the bathroom. Kept this way, the fragrance stays true to its first spray for years.
+        </p>
+      ),
+    },
     {
       title: "Shipping & Returns",
       body: (
@@ -162,7 +171,7 @@ export default function PDPClient({ product }) {
 
   if (product.comingSoon) {
     return (
-      <main className={styles.dark}>
+      <main>
         <AnimateIn className={styles.comingSoonWrap}>
           <div className={styles.comingSoonImage}>
             <Image src={heroImage} alt={product.name} fill className={styles.productPhoto} priority />
@@ -181,7 +190,7 @@ export default function PDPClient({ product }) {
   }
 
   return (
-    <main className={styles.dark}>
+    <main>
       <nav className={styles.wallBack} aria-label="Breadcrumb">
         <Link href={wallHref}>← Back to the wall</Link>
       </nav>
